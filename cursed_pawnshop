@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>怪奇寄賣店 — 手機＆電腦 3D 原型</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    background: #121016;
+    color: #efe9dc;
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+  #hud {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    gap: 8px;
+    z-index: 5;
+  }
+  .panel {
+    background: rgba(24, 20, 32, 0.84);
+    border: 1px solid rgba(212, 175, 110, 0.35);
+    border-radius: 10px;
+    padding: 8px 12px;
+    backdrop-filter: blur(6px);
+  }
+  .stats { font-size: 13px; line-height: 1.5; }
+  .money { color: #f3c65f; font-weight: 700; }
+  .chaos { color: #ff7b7b; font-weight: 700; }
+  .day { color: #9ad1c4; font-weight: 700; }
+  .desktop-help { font-size: 11.5px; line-height: 1.45; max-width: 290px; }
+  @media (max-width: 768px) {
+    .desktop-help { display: none; }
+    .stats { font-size: 12px; line-height: 1.4; }
+  }
+  #crosshair {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 244, 214, 0.85);
+    pointer-events: none;
+    z-index: 5;
+  }
+  #prompt {
+    position: fixed;
+    bottom: 136px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(18, 14, 24, 0.9);
+    border: 1px solid rgba(243, 198, 95, 0.5);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: #ffe8a3;
+    pointer-events: none;
+    max-width: 92vw;
+    text-align: center;
+    z-index: 5;
+  }
+  #toast {
+    position: fixed;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(58, 26, 38, 0.92);
+    border: 1px solid rgba(255, 130, 130, 0.55);
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #ffd6d6;
+    pointer-events: none;
+    max-width: 92vw;
+    text-align: center;
+    z-index: 5;
+  }
+
+  /* Touch Controls */
+  #touch-ui {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 6;
+  }
+  #stick-zone {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1.5px solid rgba(243, 198, 95, 0.35);
+    pointer-events: auto;
+  }
+  #stick-knob {
+    position: absolute;
+    left: 34px;
+    top: 34px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(243, 198, 95, 0.65);
+    border: 2px solid #fff3cf;
+  }
+  #action-pad {
+    position: fixed;
+    right: 16px;
+    bottom: 18px;
+    display: grid;
+    grid-template-columns: repeat(2, 64px);
+    gap: 8px;
+    pointer-events: auto;
+  }
+  .t-btn {
+    height: 46px;
+    border-radius: 10px;
+    background: rgba(28, 23, 38, 0.88);
+    border: 1px solid rgba(243, 198, 95, 0.45);
+    color: #fff2cc;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2px;
+  }
+  .t-btn:active {
+    background: rgba(243, 198, 95, 0.35);
+    transform: scale(0.96);
+  }
+  .t-btn.sell {
+    background: rgba(186, 134, 34, 0.88);
+    color: #16111b;
+  }
+
+  #overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(12, 10, 16, 0.88);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    padding: 16px;
+  }
+  .card {
+    max-width: 520px;
+    width: 100%;
+    background: #1d1826;
+    border: 1px solid rgba(235, 195, 120, 0.45);
+    border-radius: 14px;
+    padding: 22px;
+    line-height: 1.65;
+  }
+  .card h1 { font-size: 20px; color: #f5cc6a; margin-bottom: 8px; }
+  .card p { font-size: 13.5px; color: #e6dfd1; margin-bottom: 8px; }
+  .card ul { margin: 6px 0 14px 18px; font-size: 13px; color: #cfc6b5; }
+  .card li { margin-bottom: 5px; }
+  button.primary-btn {
+    width: 100%;
+    background: #dfb04a;
+    color: #18131d;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button.primary-btn:hover { background: #f0c45d; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div class="panel stats">
+    <div>天數：<span class="day" id="ui-day">1 / 3</span>　時間：<span id="ui-time">60s</span></div>
+    <div>資金：<span class="money" id="ui-money">$200</span> / 目標 <span class="money">$900</span></div>
+    <div>混亂度：<span class="chaos" id="ui-chaos">0%</span>　燈光：<span id="ui-light">開啟</span></div>
+  </div>
+  <div class="panel desktop-help">
+    <div><b>電腦操作</b></div>
+    <div>WASD 移動 / 滑鼠轉視角（或 ← →）</div>
+    <div><b>E</b> 拿/放/上架　<b>F</b> 賣出（近收銀台）</div>
+    <div><b>L</b> 開關燈　<b>N</b> 下一天　<b>R</b> 重開</div>
+  </div>
+</div>
+
+<div id="crosshair"></div>
+<div id="toast">歡迎來到《怪奇寄賣店》！把邪門物品擺上去賺錢，但別讓店炸了。</div>
+<div id="prompt">點擊開始遊玩</div>
+
+<div id="touch-ui">
+  <div id="stick-zone">
+    <div id="stick-knob"></div>
+  </div>
+  <div id="action-pad">
+    <div class="t-btn" id="btn-interact">拿/放/架</div>
+    <div class="t-btn sell" id="btn-sell">賣出 ($)</div>
+    <div class="t-btn" id="btn-light">開關燈</div>
+    <div class="t-btn" id="btn-next">下一天</div>
+  </div>
+</div>
+
+<div id="overlay">
+  <div class="card" id="modal-card">
+    <h1>🕯️ 《怪奇寄賣店》3D 原型（手機＆電腦版）</h1>
+    <p>表面上是安靜療癒的古董寄賣店，實際上架上的東西都有點「邪門」。在 <b>3 天</b> 內賺到 <b>$900</b>，同時別讓混亂度達到 <b>100%</b>！</p>
+    <ul>
+      <li><b>手機操作</b>：左下搖桿移動、右半畫面滑動轉視角、右下按鈕拿放上架或賣出。</li>
+      <li><b>愛亂跑的茶杯（青色）</b>：你沒看它或關燈時會偷偷滑動，掉到地上會加混亂！</li>
+      <li><b>膨脹大頭娃娃（粉色）</b>：放上去會越長越大，撐爆前快賣掉或拿走！</li>
+      <li><b>高價詛咒畫框（紫紅）</b>：售價超高，但會持續拉高混亂度，貪心要有代價。</li>
+    </ul>
+    <button class="primary-btn" id="start-btn">進入店鋪開始遊玩</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resize);
+resize();
+
+const state = {
+  money: 200,
+  targetMoney: 900,
+  chaos: 0,
+  day: 1,
+  maxDays: 3,
+  dayTimer: 60,
+  lightOn: true,
+  started: false,
+  gameOver: false,
+  keys: {},
+  pointerLocked: false,
+  toastTimer: 4,
+  joyX: 0,
+  joyY: 0
+};
+
+const player = {
+  x: 0, y: 1.65, z: 3.4,
+  yaw: 0, pitch: 0,
+  held: null
+};
+
+const staticBoxes = [
+  { x: 0, y: -0.1, z: 0, sx: 8, sy: 0.2, sz: 8, color: "#2b2533", darkColor: "#18151d" },
+  { x: 0, y: 1.8, z: -3.8, sx: 8, sy: 3.6, sz: 0.2, color: "#382f42", darkColor: "#211b29" },
+  { x: -3.8, y: 1.8, z: 0, sx: 0.2, sy: 3.6, sz: 8, color: "#322b3b", darkColor: "#1d1824" },
+  { x: 3.8, y: 1.8, z: 0, sx: 0.2, sy: 3.6, sz: 8, color: "#322b3b", darkColor: "#1d1824" },
+  { x: 0, y: 1.8, z: 4.2, sx: 8, sy: 3.6, sz: 0.2, color: "#2a2333", darkColor: "#17131d" },
+  { x: -1.8, y: 0.55, z: -2.4, sx: 2.2, sy: 1.1, sz: 0.75, color: "#6c4b32", darkColor: "#3e2a1b" },
+  { x: 1.7, y: 0.5, z: 0.8, sx: 1.5, sy: 1.0, sz: 1.1, color: "#574337", darkColor: "#2f231c" },
+  { x: 1.7, y: 1.12, z: 0.8, sx: 0.55, sy: 0.24, sz: 0.55, color: "#c99b3b", darkColor: "#75581c" }
+];
+
+const shelfSlots = [
+  { x: -2.45, y: 1.26, z: -2.4, occupied: null },
+  { x: -1.8,  y: 1.26, z: -2.4, occupied: null },
+  { x: -1.15, y: 1.26, z: -2.4, occupied: null }
+];
+
+const ITEM_TYPES = [
+  { kind: "slide", name: "愛亂跑的茶杯", price: 220, color: "#4ecdc4", darkColor: "#23736e", baseScale: 0.24 },
+  { kind: "inflate", name: "膨脹大頭娃娃", price: 280, color: "#ff7597", darkColor: "#96334c", baseScale: 0.26 },
+  { kind: "frame", name: "高價詛咒畫框", price: 420, color: "#b85dff", darkColor: "#5e248c", baseScale: 0.30 }
+];
+
+let items = [];
+let spawnTimer = 0.5;
+
+function setToast(msg, sec = 3.2) {
+  document.getElementById("toast").textContent = msg;
+  state.toastTimer = sec;
+}
+
+function spawnItem() {
+  if (items.length >= 5) return;
+  const tpl = ITEM_TYPES[Math.floor(Math.random() * ITEM_TYPES.length)];
+  const jitterX = (Math.random() - 0.5) * 0.7;
+  const jitterZ = (Math.random() - 0.5) * 0.5;
+  items.push({
+    id: Math.random().toString(36).slice(2, 7),
+    kind: tpl.kind,
+    name: tpl.name,
+    price: tpl.price,
+    color: tpl.color,
+    darkColor: tpl.darkColor,
+    x: 1.2 + jitterX,
+    y: 1.14,
+    z: 0.8 + jitterZ,
+    scale: tpl.baseScale,
+    baseScale: tpl.baseScale,
+    onShelfSlot: null,
+    slideDir: Math.random() < 0.5 ? -1 : 1
+  });
+}
+
+function resetGame() {
+  state.money = 200;
+  state.chaos = 0;
+  state.day = 1;
+  state.dayTimer = 60;
+  state.lightOn = true;
+  state.gameOver = false;
+  player.x = 0; player.y = 1.65; player.z = 3.2;
+  player.yaw = 0; player.pitch = 0;
+  player.held = null;
+  shelfSlots.forEach(s => s.occupied = null);
+  items = [];
+  spawnItem();
+  spawnItem();
+  document.getElementById("overlay").style.display = "none";
+  setToast("新的一天開始！快把物品上架或拿去收銀台賣掉。");
+}
+
+function endGame(title, reason) {
+  state.gameOver = true;
+  document.exitPointerLock?.();
+  const card = document.getElementById("modal-card");
+  card.innerHTML = `
+    <h1>${title}</h1>
+    <p>${reason}</p>
+    <p>最終資金：<b>$${state.money}</b> ｜ 最終混亂度：<b>${Math.round(state.chaos)}%</b></p>
+    <button class="primary-btn" onclick="resetGame()">再玩一次</button>
+  `;
+  document.getElementById("overlay").style.display = "flex";
+}
+
+function advanceDay() {
+  if (state.gameOver) return;
+  if (state.day >= state.maxDays) {
+    if (state.money >= state.targetMoney) {
+      endGame("🏆 營業成功！", `你成功在 ${state.maxDays} 天內賺到 $${state.money}，保住了這間怪奇寄賣店！`);
+    } else {
+      endGame("💸 資金不足", `3 天結束了，但只存到 $${state.money}（目標 $${state.targetMoney}）。`);
+    }
+    return;
+  }
+  state.day += 1;
+  state.dayTimer = 60;
+  state.chaos = Math.max(0, state.chaos - 20);
+  setToast(`進入第 ${state.day} 天！混亂度稍微下降了 20%。`);
+}
+
+function toggleLight() {
+  state.lightOn = !state.lightOn;
+  setToast(state.lightOn ? "💡 店燈已開啟" : "🌑 店燈已關閉（暗處怪事更容易發生…）");
+}
+
+function getForwardXZ() {
+  return { fx: -Math.sin(player.yaw), fz: -Math.cos(player.yaw) };
+}
+
+function handleInteractE() {
+  if (player.held) {
+    for (let i = 0; i < shelfSlots.length; i++) {
+      const slot = shelfSlots[i];
+      const dx = slot.x - player.x;
+      const dz = slot.z - player.z;
+      if (!slot.occupied && Math.hypot(dx, dz) < 2.3) {
+        const it = player.held;
+        it.x = slot.x;
+        it.y = slot.y + it.scale * 0.5;
+        it.z = slot.z;
+        it.onShelfSlot = i;
+        slot.occupied = it;
+        player.held = null;
+        setToast(`把「${it.name}」擺上貨架了！`);
+        return;
+      }
+    }
+    const { fx, fz } = getForwardXZ();
+    const it = player.held;
+    it.x = Math.max(-3.2, Math.min(3.2, player.x + fx * 1.1));
+    it.z = Math.max(-3.2, Math.min(3.5, player.z + fz * 1.1));
+    it.y = 0.1 + it.scale * 0.5;
+    it.onShelfSlot = null;
+    player.held = null;
+    setToast(`放下了「${it.name}」`);
+    return;
+  }
+
+  let best = null, bestDist = 2.4;
+  for (const it of items) {
+    const d = Math.hypot(it.x - player.x, it.z - player.z);
+    if (d < bestDist) {
+      bestDist = d;
+      best = it;
+    }
+  }
+  if (best) {
+    if (best.onShelfSlot !== null) {
+      shelfSlots[best.onShelfSlot].occupied = null;
+      best.onShelfSlot = null;
+    }
+    player.held = best;
+    setToast(`拿起了「${best.name}」（靠近金色收銀台賣出可得 $${best.price}）`);
+  }
+}
+
+function handleSellF() {
+  if (!player.held) {
+    setToast("手裡沒有拿著物品喔（先拿取物品）");
+    return;
+  }
+  const dCash = Math.hypot(1.7 - player.x, 0.8 - player.z);
+  if (dCash < 2.5) {
+    const it = player.held;
+    state.money += it.price;
+    items = items.filter(x => x !== it);
+    player.held = null;
+    setToast(`💰 成功賣出「${it.name}」，賺進 $${it.price}！`);
+    if (state.money >= state.targetMoney) {
+      advanceDay();
+    }
+  } else {
+    setToast("走近金色收銀台再按賣出！");
+  }
+}
+
+document.getElementById("start-btn").addEventListener("click", () => {
+  if (!state.started) {
+    state.started = true;
+    resetGame();
+  } else {
+    document.getElementById("overlay").style.display = "none";
+  }
+  if (window.innerWidth > 768) {
+    canvas.requestPointerLock?.();
+  }
+});
+
+document.addEventListener("pointerlockchange", () => {
+  state.pointerLocked = document.pointerLockElement === canvas;
+});
+
+window.addEventListener("mousemove", (e) => {
+  if (!state.pointerLocked || state.gameOver) return;
+  player.yaw -= e.movementX * 0.0024;
+  player.pitch = Math.max(-1.3, Math.min(1.3, player.pitch - e.movementY * 0.0024));
+});
+
+window.addEventListener("keydown", (e) => {
+  const k = e.key.toLowerCase();
+  state.keys[k] = true;
+  if (state.gameOver || !state.started) return;
+  if (k === "l") toggleLight();
+  else if (k === "n") advanceDay();
+  else if (k === "r") resetGame();
+  else if (k === "e") handleInteractE();
+  else if (k === "f") handleSellF();
+});
+
+window.addEventListener("keyup", (e) => {
+  state.keys[e.key.toLowerCase()] = false;
+});
+
+const stickZone = document.getElementById("stick-zone");
+const stickKnob = document.getElementById("stick-knob");
+let stickTouchId = null;
+const maxRadius = 34;
+
+stickZone.addEventListener("touchstart", (e) => {
+  const t = e.changedTouches[0];
+  stickTouchId = t.identifier;
+  updateStick(t.clientX, t.clientY);
+}, { passive: false });
+
+stickZone.addEventListener("touchmove", (e) => {
+  for (const t of e.changedTouches) {
+    if (t.identifier === stickTouchId) {
+      e.preventDefault();
+      updateStick(t.clientX, t.clientY);
+    }
+  }
+}, { passive: false });
+
+function resetStick() {
+  stickTouchId = null;
+  state.joyX = 0;
+  state.joyY = 0;
+  stickKnob.style.transform = "translate(0px, 0px)";
+}
+stickZone.addEventListener("touchend", resetStick);
+stickZone.addEventListener("touchcancel", resetStick);
+
+function updateStick(cx, cy) {
+  const rect = stickZone.getBoundingClientRect();
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+  let dx = cx - centerX;
+  let dy = cy - centerY;
+  const dist = Math.hypot(dx, dy);
+  if (dist > maxRadius) {
+    dx = (dx / dist) * maxRadius;
+    dy = (dy / dist) * maxRadius;
+  }
+  stickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+  state.joyX = dx / maxRadius;
+  state.joyY = dy / maxRadius;
+}
+
+let lookTouchId = null;
+let lastLookX = 0, lastLookY = 0;
+
+canvas.addEventListener("touchstart", (e) => {
+  if (!state.started || state.gameOver) return;
+  for (const t of e.changedTouches) {
+    if (t.clientX > window.innerWidth * 0.35 && lookTouchId === null) {
+      lookTouchId = t.identifier;
+      lastLookX = t.clientX;
+      lastLookY = t.clientY;
+    }
+  }
+}, { passive: true });
+
+canvas.addEventListener("touchmove", (e) => {
+  if (!state.started || state.gameOver) return;
+  for (const t of e.changedTouches) {
+    if (t.identifier === lookTouchId) {
+      const dx = t.clientX - lastLookX;
+      const dy = t.clientY - lastLookY;
+      lastLookX = t.clientX;
+      lastLookY = t.clientY;
+      player.yaw -= dx * 0.0065;
+      player.pitch = Math.max(-1.25, Math.min(1.25, player.pitch - dy * 0.005));
+    }
+  }
+}, { passive: true });
+
+canvas.addEventListener("touchend", (e) => {
+  for (const t of e.changedTouches) {
+    if (t.identifier === lookTouchId) lookTouchId = null;
+  }
+});
+
+document.getElementById("btn-interact").addEventListener("click", () => {
+  if (state.started && !state.gameOver) handleInteractE();
+});
+document.getElementById("btn-sell").addEventListener("click", () => {
+  if (state.started && !state.gameOver) handleSellF();
+});
+document.getElementById("btn-light").addEventListener("click", () => {
+  if (state.started && !state.gameOver) toggleLight();
+});
+document.getElementById("btn-next").addEventListener("click", () => {
+  if (state.started && !state.gameOver) advanceDay();
+});
+
+function projectPoint(px, py, pz) {
+  const dx = px - player.x;
+  const dy = py - player.y;
+  const dz = pz - player.z;
+
+  const cosY = Math.cos(-player.yaw);
+  const sinY = Math.sin(-player.yaw);
+  let rx = dx * cosY - dz * sinY;
+  let rz = dx * sinY + dz * cosY;
+
+  const cosP = Math.cos(-player.pitch);
+  const sinP = Math.sin(-player.pitch);
+  let ry = dy * cosP - rz * sinP;
+  rz = dy * sinP + rz * cosP;
+
+  if (rz <= 0.12) return null;
+  const fov = Math.min(canvas.width, canvas.height) * 0.72;
+  return {
+    x: canvas.width * 0.5 + (rx / rz) * fov,
+    y: canvas.height * 0.5 - (ry / rz) * fov,
+    z: rz
+  };
+}
+
+function drawBox3D(x, y, z, sx, sy, sz, fillMain, fillDark) {
+  const hx = sx * 0.5, hy = sy * 0.5, hz = sz * 0.5;
+  const corners = [
+    [x - hx, y - hy, z - hz], [x + hx, y - hy, z - hz],
+    [x + hx, y + hy, z - hz], [x - hx, y + hy, z - hz],
+    [x - hx, y - hy, z + hz], [x + hx, y - hy, z + hz],
+    [x + hx, y + hy, z + hz], [x - hx, y + hy, z + hz]
+  ];
+  const proj = corners.map(c => projectPoint(c[0], c[1], c[2]));
+  if (proj.some(p => !p)) return;
+
+  const faces = [
+    { idx: [0, 1, 2, 3], shade: fillDark },
+    { idx: [4, 5, 6, 7], shade: fillMain },
+    { idx: [0, 4, 7, 3], shade: fillDark },
+    { idx: [1, 5, 6, 2], shade: fillMain },
+    { idx: [3, 2, 6, 7], shade: fillMain },
+    { idx: [0, 1, 5, 4], shade: fillDark }
+  ];
+
+  faces.sort((a, b) => {
+    const za = a.idx.reduce((s, i) => s + proj[i].z, 0) / 4;
+    const zb = b.idx.reduce((s, i) => s + proj[i].z, 0) / 4;
+    return zb - za;
+  });
+
+  const lightMult = state.lightOn ? 1.0 : 0.42;
+  ctx.save();
+  ctx.globalAlpha = lightMult;
+  for (const f of faces) {
+    ctx.beginPath();
+    f.idx.forEach((ci, k) => {
+      const pt = proj[ci];
+      if (k === 0) ctx.moveTo(pt.x, pt.y);
+      else ctx.lineTo(pt.x, pt.y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = f.shade;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(10, 8, 14, 0.35)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function update(dt) {
+  if (!state.started || state.gameOver) return;
+
+  if (state.keys["arrowleft"]) player.yaw += 2.0 * dt;
+  if (state.keys["arrowright"]) player.yaw -= 2.0 * dt;
+
+  const { fx, fz } = getForwardXZ();
+  const rx = Math.cos(player.yaw);
+  const rz = -Math.sin(player.yaw);
+
+  let forwardInput = -state.joyY;
+  let rightInput = state.joyX;
+  if (state.keys["w"]) forwardInput += 1;
+  if (state.keys["s"]) forwardInput -= 1;
+  if (state.keys["d"]) rightInput += 1;
+  if (state.keys["a"]) rightInput -= 1;
+
+  let mx = fx * forwardInput + rx * rightInput;
+  let mz = fz * forwardInput + rz * rightInput;
+  const len = Math.hypot(mx, mz);
+  if (len > 0.05) {
+    const clamped = Math.min(1, len);
+    const speed = 3.8 * clamped;
+    player.x = Math.max(-3.3, Math.min(3.3, player.x + (mx / len) * speed * dt));
+    player.z = Math.max(-3.3, Math.min(3.7, player.z + (mz / len) * speed * dt));
+  }
+
+  state.dayTimer -= dt;
+  if (state.dayTimer <= 0) {
+    advanceDay();
+    return;
+  }
+
+  spawnTimer -= dt;
+  if (spawnTimer <= 0) {
+    spawnItem();
+    spawnTimer = 6.5;
+  }
+
+  if (state.toastTimer > 0) {
+    state.toastTimer -= dt;
+    if (state.toastTimer <= 0) {
+      document.getElementById("toast").textContent = "";
+    }
+  }
+
+  if (player.held) {
+    const { fx: vfx, fz: vfz } = getForwardXZ();
+    player.held.x = player.x + vfx * 0.75;
+    player.held.y = player.y - 0.25;
+    player.held.z = player.z + vfz * 0.75;
+  }
+
+  const { fx: pfx, fz: pfz } = getForwardXZ();
+  for (const it of [...items]) {
+    if (it === player.held) continue;
+    const toItemX = it.x - player.x;
+    const toItemZ = it.z - player.z;
+    const dist = Math.hypot(toItemX, toItemZ) || 1;
+    const dot = (pfx * (toItemX / dist)) + (pfz * (toItemZ / dist));
+    const playerLooking = dot > 0.55;
+
+    if (it.kind === "slide" && it.onShelfSlot !== null) {
+      if (!playerLooking || !state.lightOn) {
+        it.x += it.slideDir * 0.45 * dt;
+        if (Math.abs(it.x + 1.8) > 1.05) {
+          shelfSlots[it.onShelfSlot].occupied = null;
+          it.onShelfSlot = null;
+          it.y = 0.2;
+          it.slideDir *= -1;
+          state.chaos = Math.min(100, state.chaos + 14);
+          setToast(`💥「${it.name}」偷溜滑落了！混亂度 +14%`);
+        }
+      }
+    } else if (it.kind === "inflate" && it.onShelfSlot !== null) {
+      it.scale += 0.045 * dt;
+      it.y = 1.26 + it.scale * 0.5;
+      if (it.scale >= 0.58) {
+        it.scale = it.baseScale;
+        it.y = 1.26 + it.scale * 0.5;
+        state.chaos = Math.min(100, state.chaos + 18);
+        setToast(`🎈「${it.name}」膨脹爆開嚇了一跳！混亂度 +18%`);
+      }
+    } else if (it.kind === "frame" && it.onShelfSlot !== null) {
+      state.chaos = Math.min(100, state.chaos + 3.2 * dt);
+    }
+  }
+
+  if (state.chaos >= 100) {
+    endGame("🌪️ 店鋪徹底失控！", "邪門物品集體造反，混亂度衝上 100%，寄賣店被迫停業。");
+  }
+
+  document.getElementById("ui-day").textContent = `${state.day} / ${state.maxDays}`;
+  document.getElementById("ui-time").textContent = `${Math.max(0, Math.ceil(state.dayTimer))}s`;
+  document.getElementById("ui-money").textContent = `$${state.money}`;
+  document.getElementById("ui-chaos").textContent = `${Math.round(state.chaos)}%`;
+  document.getElementById("ui-light").textContent = state.lightOn ? "開啟" : "關閉";
+}
+
+function render() {
+  ctx.fillStyle = state.lightOn ? "#181421" : "#07060a";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (const b of staticBoxes) {
+    drawBox3D(b.x, b.y, b.z, b.sx, b.sy, b.sz, b.color, b.darkColor);
+  }
+
+  const sortedItems = [...items].sort((a, b) => {
+    const da = Math.hypot(a.x - player.x, a.z - player.z);
+    const db = Math.hypot(b.x - player.x, b.z - player.z);
+    return db - da;
+  });
+
+  for (const it of sortedItems) {
+    drawBox3D(it.x, it.y, it.z, it.scale, it.scale, it.scale, it.color, it.darkColor);
+  }
+
+  const promptEl = document.getElementById("prompt");
+  if (!state.started) {
+    promptEl.textContent = "請先點擊「進入店鋪開始遊玩」";
+    return;
+  }
+  if (player.held) {
+    const dCash = Math.hypot(1.7 - player.x, 0.8 - player.z);
+    if (dCash < 2.5) {
+      promptEl.textContent = `可按「賣出 ($)」賣掉「${player.held.name}」（+$${player.held.price}）`;
+    } else {
+      promptEl.textContent = `手持：${player.held.name} ｜ 靠近貨架按「拿/放/架」擺上，或走近金色收銀台賣出`;
+    }
+  } else {
+    let near = null;
+    for (const it of items) {
+      if (Math.hypot(it.x - player.x, it.z - player.z) < 2.4) {
+        near = it;
+        break;
+      }
+    }
+    promptEl.textContent = near
+      ? `按「拿/放/架」拿起「${near.name}」（售價 $${near.price}）`
+      : `左搖桿移動、滑動畫面轉視角 ｜ 靠近物品即可拿取`;
+  }
+}
+
+let lastTime = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
