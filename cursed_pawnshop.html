@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>怪奇七仔便利店 — 香港深夜 3D 原型</title>
+<title>怪奇七仔街區 — 每個舖位都有 NPC 3D 原型</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
-    background: #0d1210;
-    color: #f3f7f4;
+    background: #090d0b;
+    color: #f4f8f5;
     font-family: -apple-system, BlinkMacSystemFont, "Noto Sans HK", "PingFang HK", "Microsoft JhengHei", sans-serif;
     overflow: hidden;
     touch-action: none;
@@ -32,20 +32,21 @@
     z-index: 5;
   }
   .panel {
-    background: rgba(14, 24, 20, 0.86);
-    border: 1px solid rgba(64, 185, 115, 0.42);
+    background: rgba(12, 22, 18, 0.86);
+    border: 1px solid rgba(76, 224, 138, 0.42);
     border-radius: 10px;
     padding: 8px 12px;
     backdrop-filter: blur(6px);
   }
-  .stats { font-size: 13px; line-height: 1.5; }
+  .stats { font-size: 12.5px; line-height: 1.48; }
   .money { color: #ff9f2e; font-weight: 700; }
   .chaos { color: #ff5c77; font-weight: 700; }
   .day { color: #4ce08a; font-weight: 700; }
-  .desktop-help { font-size: 11.5px; line-height: 1.45; max-width: 300px; }
+  .zone { color: #8be9fd; font-weight: 700; }
+  .desktop-help { font-size: 11px; line-height: 1.42; max-width: 320px; }
   @media (max-width: 768px) {
     .desktop-help { display: none; }
-    .stats { font-size: 12px; line-height: 1.4; }
+    .stats { font-size: 11.5px; line-height: 1.38; }
   }
   #crosshair {
     position: fixed;
@@ -64,11 +65,11 @@
     bottom: 138px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(12, 20, 17, 0.92);
+    background: rgba(10, 18, 15, 0.92);
     border: 1px solid rgba(255, 130, 45, 0.55);
     padding: 6px 12px;
     border-radius: 8px;
-    font-size: 12.5px;
+    font-size: 12px;
     color: #ffd39b;
     pointer-events: none;
     max-width: 92vw;
@@ -77,7 +78,7 @@
   }
   #toast {
     position: fixed;
-    top: 78px;
+    top: 84px;
     left: 50%;
     transform: translateX(-50%);
     background: rgba(52, 18, 28, 0.92);
@@ -156,7 +157,7 @@
   #overlay {
     position: fixed;
     inset: 0;
-    background: rgba(8, 13, 11, 0.88);
+    background: rgba(7, 11, 9, 0.9);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -164,9 +165,9 @@
     padding: 16px;
   }
   .card {
-    max-width: 530px;
+    max-width: 560px;
     width: 100%;
-    background: #13211b;
+    background: #12201a;
     border: 1px solid rgba(76, 224, 138, 0.45);
     border-radius: 14px;
     padding: 22px;
@@ -195,28 +196,28 @@
 
 <div id="hud">
   <div class="panel stats">
-    <div>更次：<span class="day" id="ui-day">1 / 3</span>　時間：<span id="ui-time">60s</span></div>
+    <div>位置：<span class="zone" id="ui-zone">七仔鋪內</span>　更次：<span class="day" id="ui-day">1 / 3</span>　時間：<span id="ui-time">60s</span></div>
     <div>收銀：<span class="money" id="ui-money">$200</span> / 目標 <span class="money">$900</span></div>
     <div>混亂度：<span class="chaos" id="ui-chaos">0%</span>　光管：<span id="ui-light">光猛</span>　音效：<span id="ui-sfx">開</span></div>
   </div>
   <div class="panel desktop-help">
-    <div><b>電腦操作（已調整行路方位）</b></div>
+    <div><b>每間舖位都有 NPC</b></div>
     <div>WASD 行路 / 滑鼠轉視角（或 ← →）</div>
-    <div><b>E</b> 拎起／放低／上架　<b>F</b> 嘟碼頭收錢</div>
+    <div><b>E</b> 拎/放/架 或 <b>同 NPC 傾偈</b>　<b>F</b> 收錢</div>
     <div><b>L</b> 開關光管　<b>M</b> 靜音/開聲　<b>N</b> 下一更　<b>R</b> 重開</div>
   </div>
 </div>
 
 <div id="crosshair"></div>
-<div id="toast">歡迎返到香港深夜「七仔」！留意貨架同雪櫃啲邪門嘢，唔好搞到爆煲！</div>
-<div id="prompt">撳「入鋪開工」開始</div>
+<div id="toast">每個舖位都加咗 NPC！行埋去按「拎/放/架 / 傾偈」就可以同佢哋對話。</div>
+<div id="prompt">撳「行入街區開始」遊玩</div>
 
 <div id="touch-ui">
   <div id="stick-zone">
     <div id="stick-knob"></div>
   </div>
   <div id="action-pad">
-    <div class="t-btn" id="btn-interact">拎/放/架</div>
+    <div class="t-btn" id="btn-interact">拎/放/傾</div>
     <div class="t-btn sell" id="btn-sell">收錢 ($)</div>
     <div class="t-btn" id="btn-light">開關光管</div>
     <div class="t-btn" id="btn-sfx">聲/下一更</div>
@@ -225,15 +226,14 @@
 
 <div id="overlay">
   <div class="card" id="modal-card">
-    <h1>🏪 怪奇七仔便利店（香港 3D 寫實原型）</h1>
-    <p>表面係港式街角 24 小時便利店（綠、紅、橙招牌、冷氣機、貨架、收銀台），但夜深架上同雪櫃啲貨開始唔對勁！喺 <b>3 更</b> 內做到 <b>$900</b> 營業額，同時混亂度唔好到 <b>100%</b>！</p>
+    <h1>🏪 怪奇七仔街區（每個舖位都有 NPC）</h1>
+    <p>而家<b>七仔鋪內</b>同隔離<b>兩間舖位</b>都各自企咗一位 <b>3D NPC</b>，有頭頂名牌同唔同對白，行埋去撳互動就可以同佢哋傾偈！</p>
     <ul>
-      <li><b>行路方向更新</b>：今次鋪面格局同方位轉咗，行路配合鏡頭面向（前／後／左／右），手機左下搖桿、右邊滑動望四周。</li>
-      <li><b>邪門魚蛋燒賣（橙青色）</b>：你唔望住或者熄光管就會偷溜向前滑，跌落地會加混亂！</li>
-      <li><b>膨脹凍檸茶包（粉紅色）</b>：擺上貨架會慢慢脹大，爆之前快啲拎去收銀機嘟咗佢！</li>
-      <li><b>詛咒招財貓擺設（紫紅色）</b>：高價好賣，但會慢慢推高混亂度，貪心要有代價。</li>
+      <li><b>七仔夜更阿昌</b>：企喺七仔鋪內，會提你留意邪門貨品同返收銀台嘟錢。</li>
+      <li><b>祥記冰室伙記阿強</b>：企喺左邊冰室舖位，會講凍檸茶、茶餐廳日常同街坊怪事。</li>
+      <li><b>永安藥房藥劑師阿玲</b>：企喺右邊藥房舖位，會講保健貼士同留意出面馬路斑馬線。</li>
     </ul>
-    <button class="primary-btn" id="start-btn">入鋪開工（附音效）</button>
+    <button class="primary-btn" id="start-btn">行入街區開始（附音效）</button>
   </div>
 </div>
 
@@ -247,7 +247,7 @@ function resize() {
 window.addEventListener("resize", resize);
 resize();
 
-// --- Web Audio Procedural Sound Effects (Zero external audio files needed) ---
+// --- Web Audio Procedural Sound Effects ---
 let audioCtx = null;
 let sfxEnabled = true;
 
@@ -291,12 +291,17 @@ const SFX = {
     playTone(660, 880, 0.08, "triangle", 0.09);
     setTimeout(() => playTone(990, 1320, 0.12, "triangle", 0.09), 75);
   },
+  talk: () => {
+    playTone(420, 510, 0.06, "triangle", 0.07);
+    setTimeout(() => playTone(510, 460, 0.06, "triangle", 0.06), 65);
+  },
   lightSwitch: (on) => {
     playTone(on ? 480 : 300, on ? 720 : 180, 0.06, "square", 0.045);
   },
   slip: () => { playTone(280, 95, 0.22, "sawtooth", 0.07); },
   pop: () => { playTone(520, 75, 0.18, "sawtooth", 0.09); },
-  creepy: () => { playTone(115, 72, 0.35, "sawtooth", 0.05); }
+  creepy: () => { playTone(115, 72, 0.35, "sawtooth", 0.05); },
+  honk: () => { playTone(440, 410, 0.18, "sawtooth", 0.06); }
 };
 
 // --- Game State ---
@@ -316,46 +321,131 @@ const state = {
   joyX: 0,
   joyY: 0,
   stepAccum: 0,
-  creepyAccum: 0
+  creepyAccum: 0,
+  lastZone: ""
 };
 
-// Rotated layout: counter on Left-Front (-2.1, 1.1), shelves on Right-Back (+1.9, -2.2), player facing North-East
 const player = {
-  x: 0.4, y: 1.65, z: 3.1,
-  yaw: 0.25, pitch: -0.04,
+  x: 0.2, y: 1.65, z: 2.2,
+  yaw: 0.12, pitch: -0.02,
   held: null
 };
 
-// Realistic-styled multi-part 3D boxes: floor tiles, walls, 7-Eleven green/red/orange accents, shelves, counter, POS register
+const npcs = [
+  {
+    id: "7eleven-npc",
+    name: "七仔夜更阿昌",
+    shop: "七仔",
+    x: -1.4, y: 0.85, z: 1.6,
+    sx: 0.52, sy: 1.65, sz: 0.42,
+    top: "#ffbe0b", side: "#177245", dark: "#0f4d2e",
+    badgeBg: "#177245", badgeFg: "#ffffff",
+    lineIdx: 0,
+    lines: [
+      "阿昌：魚蛋燒賣唔望實會偷溜，凍檸茶包會脹爆，記得快手拎去左邊收銀台嘟錢！",
+      "阿昌：鋪內光管唔夠光嗰陣，怪嘢會更加活躍，必要時可以熄燈或者開返光管。"
+    ]
+  },
+  {
+    id: "cct-npc",
+    name: "祥記冰室伙記阿強",
+    shop: "祥記冰室",
+    x: -8.2, y: 0.85, z: 2.2,
+    sx: 0.54, sy: 1.65, sz: 0.42,
+    top: "#fed7aa", side: "#ea580c", dark: "#7c2d12",
+    badgeBg: "#9a3412", badgeFg: "#fef3c7",
+    lineIdx: 0,
+    lines: [
+      "阿強：一杯熱奶茶走甜加底！隔離七仔今晚又多咗啲奇怪包裝貨品喎。",
+      "阿強：行出門前望清楚斑馬線左右有冇車，出面馬路架車車速幾快下。"
+    ]
+  },
+  {
+    id: "pharm-npc",
+    name: "永安藥房藥劑師阿玲",
+    shop: "永安藥房",
+    x: 8.2, y: 0.85, z: 2.2,
+    sx: 0.50, sy: 1.65, sz: 0.42,
+    top: "#fde68a", side: "#0d9488", dark: "#115e59",
+    badgeBg: "#0f766e", badgeFg: "#ccfbf1",
+    lineIdx: 0,
+    lines: [
+      "阿玲：夜更做嘢記得抖氣同補充水分，混亂度太高會搞到成條街好緊張。",
+      "阿玲：過馬路請行白色斑馬線，唔好亂衝出馬路俾車嚇親。"
+    ]
+  }
+];
+
+const cars = [
+  { x: -12, y: 0.65, z: 9.6,  sx: 2.4, sy: 1.25, sz: 1.35, vx: 6.0, top: "#f26522", side: "#d92626", dark: "#4a1212" },
+  { x: 12,  y: 0.65, z: 12.7, sx: 2.6, sy: 1.3,  sz: 1.4,  vx: -6.8, top: "#e6ebe8", side: "#177245", dark: "#11241b" }
+];
+
+const zebraStripes = [];
+for (let rz = 8.4; rz <= 13.6; rz += 0.72) {
+  zebraStripes.push({ x: 0, y: -0.15, z: rz, sx: 3.4, sy: 0.03, sz: 0.34, top: "#f4f6f5", side: "#cfd6d2", dark: "#8c9690" });
+}
+
 const staticBoxes = [
-  // Floor & Ceiling
-  { x: 0, y: -0.1, z: 0, sx: 8.4, sy: 0.2, sz: 8.4, top: "#d8ddd8", side: "#9ba39e", dark: "#6c736e" },
-  { x: 0, y: 3.4, z: 0, sx: 8.4, sy: 0.2, sz: 8.4, top: "#242c28", side: "#1a211e", dark: "#111614" },
-  // Back wall (z = -4.0) with 7-Eleven signature green & orange band
-  { x: 0, y: 1.65, z: -4.0, sx: 8.4, sy: 3.3, sz: 0.2, top: "#177245", side: "#125c37", dark: "#0c3d25" },
-  { x: 0, y: 2.92, z: -3.88, sx: 8.0, sy: 0.24, sz: 0.06, top: "#f26522", side: "#c94e14", dark: "#8c340b" },
-  { x: 0, y: 2.66, z: -3.88, sx: 8.0, sy: 0.14, sz: 0.06, top: "#d92626", side: "#a61b1b", dark: "#731111" },
-  // Left & Right walls
-  { x: -4.0, y: 1.65, z: 0, sx: 0.2, sy: 3.3, sz: 8.4, top: "#23362d", side: "#192620", dark: "#101815" },
-  { x: 4.0, y: 1.65, z: 0, sx: 0.2, sy: 3.3, sz: 8.4, top: "#23362d", side: "#192620", dark: "#101815" },
-  // Front wall (z = 4.2)
-  { x: 0, y: 1.65, z: 4.2, sx: 8.4, sy: 3.3, sz: 0.2, top: "#1c2622", side: "#141c19", dark: "#0c1210" },
+  { x: 0, y: -0.1, z: -0.5, sx: 10.4, sy: 0.2, sz: 8.4, top: "#dce2de", side: "#9ba39e", dark: "#6c736e" },
+  { x: 0, y: 3.5, z: -0.5, sx: 10.4, sy: 0.2, sz: 8.4, top: "#eef3f0", side: "#242c28", dark: "#111614" },
+  { x: -2.0, y: 3.38, z: -1.5, sx: 2.2, sy: 0.05, sz: 0.14, top: "#ffffff", side: "#d8f5e5", dark: "#88b89e" },
+  { x: 2.0,  y: 3.38, z: -1.5, sx: 2.2, sy: 0.05, sz: 0.14, top: "#ffffff", side: "#d8f5e5", dark: "#88b89e" },
+  { x: 0,    y: 3.38, z: 0.8,  sx: 2.6, sy: 0.05, sz: 0.14, top: "#ffffff", side: "#d8f5e5", dark: "#88b89e" },
 
-  // Display Gondola Shelves (Right side: x = +1.9, z = -2.2)
-  { x: 1.9, y: 0.55, z: -2.2, sx: 2.3, sy: 1.1, sz: 0.78, top: "#c8ced0", side: "#7e878a", dark: "#535b5e" },
-  { x: 1.9, y: 1.12, z: -2.2, sx: 2.34, sy: 0.06, sz: 0.82, top: "#177245", side: "#125c37", dark: "#0c3d25" },
+  { x: 0, y: 1.7, z: -4.6, sx: 10.4, sy: 3.6, sz: 0.25, top: "#177245", side: "#125c37", dark: "#0c3d25" },
+  { x: -2.6, y: 1.15, z: -4.22, sx: 3.6, sy: 2.3, sz: 0.65, top: "#95d5b2", side: "#2d6a4f", dark: "#1b4332" },
+  { x: -5.0, y: 1.7, z: -0.5, sx: 0.25, sy: 3.6, sz: 8.4, top: "#23362d", side: "#192620", dark: "#101815" },
+  { x: 5.0,  y: 1.7, z: -0.5, sx: 0.25, sy: 3.6, sz: 8.4, top: "#23362d", side: "#192620", dark: "#101815" },
+  { x: -3.15, y: 1.7, z: 3.5, sx: 3.7, sy: 3.6, sz: 0.25, top: "#177245", side: "#125c37", dark: "#0c3d25" },
+  { x: 3.15,  y: 1.7, z: 3.5, sx: 3.7, sy: 3.6, sz: 0.25, top: "#177245", side: "#125c37", dark: "#0c3d25" },
+  { x: 0, y: 2.95, z: 3.5, sx: 2.6, sy: 1.1, sz: 0.25, top: "#f26522", side: "#d92626", dark: "#177245" },
 
-  // Counter & POS Cash Register (Left side: x = -2.1, z = 1.0)
-  { x: -2.1, y: 0.5, z: 1.0, sx: 1.15, sy: 1.0, sz: 1.75, top: "#e6ebe8", side: "#177245", dark: "#0f4d2e" },
-  { x: -2.1, y: 1.02, z: 1.0, sx: 1.2, sy: 0.06, sz: 1.8, top: "#f26522", side: "#c94e14", dark: "#8c340b" },
-  // POS terminal / scanner block
-  { x: -2.05, y: 1.18, z: 1.25, sx: 0.42, sy: 0.28, sz: 0.42, top: "#ff9f2e", side: "#d92626", dark: "#7d1414" }
+  { x: 2.2, y: 0.58, z: -2.2, sx: 2.4, sy: 1.16, sz: 0.82, top: "#d0d6d4", side: "#177245", dark: "#4e5754" },
+  { x: 2.2, y: 1.18, z: -2.2, sx: 2.45, sy: 0.06, sz: 0.86, top: "#f26522", side: "#c94e14", dark: "#8c340b" },
+  { x: 1.8, y: 0.45, z: 0.9, sx: 1.15, sy: 0.9, sz: 0.95, top: "#ffbe0b", side: "#d92626", dark: "#177245" },
+  { x: 3.8, y: 0.65, z: 0.2, sx: 0.85, sy: 1.3, sz: 1.5, top: "#f26522", side: "#c94e14", dark: "#5c240a" },
+  { x: -2.5, y: 0.5, z: 0.8, sx: 1.25, sy: 1.0, sz: 1.9, top: "#e9efec", side: "#177245", dark: "#0f4d2e" },
+  { x: -2.5, y: 1.02, z: 0.8, sx: 1.3, sy: 0.06, sz: 1.95, top: "#f26522", side: "#c94e14", dark: "#8c340b" },
+  { x: -2.45, y: 1.18, z: 1.1, sx: 0.45, sy: 0.28, sz: 0.45, top: "#ff9f2e", side: "#d92626", dark: "#7d1414" },
+
+  { x: -8.2, y: 1.7, z: -4.6, sx: 6.4, sy: 3.6, sz: 0.25, top: "#7c2d12", side: "#5c200b", dark: "#381205" },
+  { x: -8.2, y: 2.95, z: 3.55, sx: 6.2, sy: 0.65, sz: 0.22, top: "#ea580c", side: "#9a3412", dark: "#431407" },
+  { x: -8.2, y: 0.48, z: 1.2, sx: 2.2, sy: 0.96, sz: 0.8, top: "#fef3c7", side: "#92400e", dark: "#451a03" },
+
+  { x: 8.2, y: 1.7, z: -4.6, sx: 6.4, sy: 3.6, sz: 0.25, top: "#0f766e", side: "#115e59", dark: "#134e4a" },
+  { x: 8.2, y: 2.95, z: 3.55, sx: 6.2, sy: 0.65, sz: 0.22, top: "#0d9488", side: "#0f766e", dark: "#042f2e" },
+  { x: 8.2, y: 0.55, z: 1.1, sx: 2.0, sy: 1.1, sz: 0.85, top: "#ccfbf1", side: "#0f766e", dark: "#134e4a" },
+
+  { x: 0, y: 3.18, z: 3.72, sx: 10.6, sy: 0.22, sz: 0.12, top: "#ff7b1c", side: "#ff5500", dark: "#992200" },
+  { x: 0, y: 2.94, z: 3.72, sx: 10.6, sy: 0.16, sz: 0.12, top: "#2ee57d", side: "#177245", dark: "#0c3d25" },
+  { x: 0, y: 2.74, z: 3.72, sx: 10.6, sy: 0.14, sz: 0.12, top: "#ff3b3b", side: "#d92626", dark: "#731111" },
+
+  { x: 0, y: -0.14, z: 5.45, sx: 26, sy: 0.16, sz: 3.9, top: "#9c948b", side: "#756e66", dark: "#4a4540" },
+  { x: -3.2, y: 1.65, z: 6.7, sx: 0.16, sy: 3.3, sz: 0.16, top: "#ffe89e", side: "#495057", dark: "#212529" },
+  { x: 3.2,  y: 1.65, z: 6.7, sx: 0.16, sy: 3.3, sz: 0.16, top: "#ffe89e", side: "#495057", dark: "#212529" },
+
+  { x: 0, y: -0.22, z: 11.95, sx: 26, sy: 0.12, sz: 9.1, top: "#272c30", side: "#1b1f22", dark: "#111417" },
+  { x: -6.2, y: -0.15, z: 11.15, sx: 1.5, sy: 0.02, sz: 0.14, top: "#f5c542", side: "#c99b1e", dark: "#7a5c0d" },
+  { x: -3.6, y: -0.15, z: 11.15, sx: 1.3, sy: 0.02, sz: 0.14, top: "#f5c542", side: "#c99b1e", dark: "#7a5c0d" },
+  { x: 3.6,  y: -0.15, z: 11.15, sx: 1.3, sy: 0.02, sz: 0.14, top: "#f5c542", side: "#c99b1e", dark: "#7a5c0d" },
+  { x: 6.2,  y: -0.15, z: 11.15, sx: 1.5, sy: 0.02, sz: 0.14, top: "#f5c542", side: "#c99b1e", dark: "#7a5c0d" },
+
+  ...zebraStripes
+];
+
+const worldLabels = [
+  { x: 0,    y: 2.95, z: 3.85, text: "7-ELEVEN 七仔 24小時", bg: "#177245", fg: "#ffffff", scale: 1.05 },
+  { x: -8.2, y: 2.95, z: 3.72, text: "祥記冰室・茶餐廳", bg: "#9a3412", fg: "#fef3c7", scale: 1.0 },
+  { x: 8.2,  y: 2.95, z: 3.72, text: "永安藥房・保健", bg: "#0f766e", fg: "#ccfbf1", scale: 1.0 },
+  { x: -3.2, y: 2.55, z: 6.72, text: "西洋菜街 SAI YEUNG CHOI ST", bg: "#14532d", fg: "#dcfce7", scale: 0.85 },
+  { x: 3.2,  y: 2.55, z: 6.72, text: "斑馬線・小心車輛", bg: "#b45309", fg: "#fffbeb", scale: 0.85 }
 ];
 
 const shelfSlots = [
-  { x: 1.25, y: 1.15, z: -2.2, occupied: null },
-  { x: 1.9,  y: 1.15, z: -2.2, occupied: null },
-  { x: 2.55, y: 1.15, z: -2.2, occupied: null }
+  { x: 1.55, y: 1.21, z: -2.2, occupied: null },
+  { x: 2.2,  y: 1.21, z: -2.2, occupied: null },
+  { x: 2.85, y: 1.21, z: -2.2, occupied: null }
 ];
 
 const ITEM_TYPES = [
@@ -367,9 +457,37 @@ const ITEM_TYPES = [
 let items = [];
 let spawnTimer = 0.5;
 
-function setToast(msg, sec = 3.2) {
+function setToast(msg, sec = 3.6) {
   document.getElementById("toast").textContent = msg;
   state.toastTimer = sec;
+}
+
+function getCurrentZone() {
+  if (player.z <= 3.55 && Math.abs(player.x) <= 5.0) return "七仔鋪內";
+  if (player.z <= 3.55 && player.x < -5.0) return "祥記冰室（其他舖位）";
+  if (player.z <= 3.55 && player.x > 5.0) return "永安藥房（其他舖位）";
+  if (player.z <= 7.4) return "門外行人路";
+  if (Math.abs(player.x) <= 1.8 && player.z >= 8.1 && player.z <= 13.9) return "斑馬線過路處";
+  return "出面馬路";
+}
+
+function getNearbyNpc(maxDist = 2.6) {
+  let best = null, bestDist = maxDist;
+  for (const n of npcs) {
+    const d = Math.hypot(n.x - player.x, n.z - player.z);
+    if (d < bestDist) {
+      bestDist = d;
+      best = n;
+    }
+  }
+  return best;
+}
+
+function talkToNpc(npc) {
+  const msg = npc.lines[npc.lineIdx % npc.lines.length];
+  npc.lineIdx += 1;
+  SFX.talk();
+  setToast(msg, 4.4);
 }
 
 function spawnItem() {
@@ -385,7 +503,7 @@ function spawnItem() {
     top: tpl.top,
     side: tpl.side,
     dark: tpl.dark,
-    x: -1.85 + jitterX,
+    x: -2.2 + jitterX,
     y: 1.05 + tpl.baseScale * 0.5,
     z: 0.65 + jitterZ,
     scale: tpl.baseScale,
@@ -402,15 +520,16 @@ function resetGame() {
   state.dayTimer = 60;
   state.lightOn = true;
   state.gameOver = false;
-  player.x = 0.4; player.y = 1.65; player.z = 3.1;
-  player.yaw = 0.25; player.pitch = -0.04;
+  state.lastZone = "";
+  player.x = 0.2; player.y = 1.65; player.z = 2.2;
+  player.yaw = 0.12; player.pitch = -0.02;
   player.held = null;
   shelfSlots.forEach(s => s.occupied = null);
   items = [];
   spawnItem();
   spawnItem();
   document.getElementById("overlay").style.display = "none";
-  setToast("新更開始！留意右手邊貨架同左手邊收銀台。");
+  setToast("每個舖位都有 NPC！行埋去撳互動就可以同佢哋傾偈。");
 }
 
 function endGame(title, reason) {
@@ -446,7 +565,7 @@ function advanceDay() {
 function toggleLight() {
   state.lightOn = !state.lightOn;
   SFX.lightSwitch(state.lightOn);
-  setToast(state.lightOn ? "💡 光管著返晒" : "🌑 熄咗光管（暗位邪門嘢更容易郁…）");
+  setToast(state.lightOn ? "💡 鋪內光管著返晒" : "🌑 熄咗鋪內光管");
 }
 
 function toggleSfx() {
@@ -455,7 +574,6 @@ function toggleSfx() {
   setToast(sfxEnabled ? "🔊 音效已開啟" : "🔇 音效已靜音");
 }
 
-// Walk vector aligned with current camera yaw so forward/back/left/right feel natural from any angle
 function getWalkBasis() {
   const fx = -Math.sin(player.yaw);
   const fz = -Math.cos(player.yaw);
@@ -464,13 +582,25 @@ function getWalkBasis() {
   return { fx, fz, rx, rz };
 }
 
+function canMoveTo(nx, nz) {
+  if (nx < -11.0 || nx > 11.0 || nz < -4.1 || nz > 15.2) return false;
+  const insideZBand = nz >= -4.1 && nz <= 3.75;
+  if (insideZBand) {
+    if (Math.abs(nx - (-5.0)) < 0.42 && nz <= 3.65) return false;
+    if (Math.abs(nx - 5.0) < 0.42 && nz <= 3.65) return false;
+    if (Math.abs(nz - (-4.6)) < 0.55) return false;
+    if (Math.abs(nz - 3.5) < 0.35 && Math.abs(nx) > 1.3) return false;
+  }
+  return true;
+}
+
 function handleInteractE() {
   if (player.held) {
     for (let i = 0; i < shelfSlots.length; i++) {
       const slot = shelfSlots[i];
       const dx = slot.x - player.x;
       const dz = slot.z - player.z;
-      if (!slot.occupied && Math.hypot(dx, dz) < 2.35) {
+      if (!slot.occupied && Math.hypot(dx, dz) < 2.4) {
         const it = player.held;
         it.x = slot.x;
         it.y = slot.y + it.scale * 0.5;
@@ -485,8 +615,8 @@ function handleInteractE() {
     }
     const { fx, fz } = getWalkBasis();
     const it = player.held;
-    it.x = Math.max(-3.4, Math.min(3.4, player.x + fx * 1.1));
-    it.z = Math.max(-3.4, Math.min(3.6, player.z + fz * 1.1));
+    it.x = Math.max(-10.5, Math.min(10.5, player.x + fx * 1.1));
+    it.z = Math.max(-3.8, Math.min(14.5, player.z + fz * 1.1));
     it.y = it.scale * 0.5;
     it.onShelfSlot = null;
     player.held = null;
@@ -495,7 +625,7 @@ function handleInteractE() {
     return;
   }
 
-  let best = null, bestDist = 2.45;
+  let best = null, bestDist = 2.4;
   for (const it of items) {
     const d = Math.hypot(it.x - player.x, it.z - player.z);
     if (d < bestDist) {
@@ -510,17 +640,23 @@ function handleInteractE() {
     }
     player.held = best;
     SFX.pickup();
-    setToast(`拎起咗「${best.name}」（行去左邊收銀台按收錢可得 $${best.price}）`);
+    setToast(`拎起咗「${best.name}」（行去七仔左邊收銀台按收錢可得 $${best.price}）`);
+    return;
+  }
+
+  const nearNpc = getNearbyNpc(2.6);
+  if (nearNpc) {
+    talkToNpc(nearNpc);
   }
 }
 
 function handleSellF() {
   if (!player.held) {
-    setToast("手頭未拎住貨品（先按拎/放/架）");
+    setToast("手頭未拎住貨品");
     return;
   }
-  const dCash = Math.hypot(-2.1 - player.x, 1.0 - player.z);
-  if (dCash < 2.55) {
+  const dCash = Math.hypot(-2.5 - player.x, 0.8 - player.z);
+  if (dCash < 2.65) {
     const it = player.held;
     state.money += it.price;
     items = items.filter(x => x !== it);
@@ -531,11 +667,10 @@ function handleSellF() {
       advanceDay();
     }
   } else {
-    setToast("行埋左邊收銀台先好收錢！");
+    setToast("行返入七仔左邊收銀台先好收錢！");
   }
 }
 
-// Start button
 document.getElementById("start-btn").addEventListener("click", () => {
   ensureAudio();
   if (!state.started) {
@@ -575,7 +710,6 @@ window.addEventListener("keyup", (e) => {
   state.keys[e.key.toLowerCase()] = false;
 });
 
-// Touch Joystick
 const stickZone = document.getElementById("stick-zone");
 const stickKnob = document.getElementById("stick-knob");
 let stickTouchId = null;
@@ -622,7 +756,6 @@ function updateStick(cx, cy) {
   state.joyY = dy / maxRadius;
 }
 
-// Touch Look Drag
 let lookTouchId = null;
 let lastLookX = 0, lastLookY = 0;
 
@@ -657,7 +790,6 @@ canvas.addEventListener("touchend", (e) => {
   }
 });
 
-// Action pad buttons
 document.getElementById("btn-interact").addEventListener("click", () => {
   if (state.started && !state.gameOver) handleInteractE();
 });
@@ -676,7 +808,6 @@ document.getElementById("btn-sfx").addEventListener("click", () => {
   }
 });
 
-// 3D Projection with subtle camera bob
 function projectPoint(px, py, pz, bobOffsetY = 0) {
   const dx = px - player.x;
   const dy = py - (player.y + bobOffsetY);
@@ -701,7 +832,7 @@ function projectPoint(px, py, pz, bobOffsetY = 0) {
   };
 }
 
-function drawBox3D(x, y, z, sx, sy, sz, fillTop, fillSide, fillDark, bobOffsetY = 0) {
+function drawBox3D(x, y, z, sx, sy, sz, fillTop, fillSide, fillDark, bobOffsetY = 0, outsideBoost = 1.0) {
   const hx = sx * 0.5, hy = sy * 0.5, hz = sz * 0.5;
   const corners = [
     [x - hx, y - hy, z - hz], [x + hx, y - hy, z - hz],
@@ -727,13 +858,11 @@ function drawBox3D(x, y, z, sx, sy, sz, fillTop, fillSide, fillDark, bobOffsetY 
     return zb - za;
   });
 
-  // Realistic distance attenuation + fluorescent tube vs dark eerie mood
-  const lightMult = state.lightOn ? 0.96 : 0.36;
+  const baseLight = state.lightOn ? 0.96 : 0.36;
   ctx.save();
-  ctx.globalAlpha = lightMult;
   for (const f of faces) {
     const avgZ = f.idx.reduce((s, i) => s + proj[i].z, 0) / 4;
-    const fogFactor = Math.max(0.45, Math.min(1.0, 1.15 - avgZ * 0.065));
+    const fogFactor = Math.max(0.35, Math.min(1.0, 1.2 - avgZ * 0.055));
     ctx.beginPath();
     f.idx.forEach((ci, k) => {
       const pt = proj[ci];
@@ -742,13 +871,64 @@ function drawBox3D(x, y, z, sx, sy, sz, fillTop, fillSide, fillDark, bobOffsetY 
     });
     ctx.closePath();
     ctx.fillStyle = f.shade;
-    ctx.globalAlpha = lightMult * fogFactor;
+    ctx.globalAlpha = Math.min(1.0, baseLight * fogFactor * outsideBoost);
     ctx.fill();
-    ctx.strokeStyle = "rgba(8, 12, 10, 0.28)";
+    ctx.strokeStyle = "rgba(8, 12, 10, 0.25)";
     ctx.lineWidth = 1;
     ctx.stroke();
   }
   ctx.restore();
+}
+
+function drawNpcsAndLabels(bobOffsetY, outsideBoost, nowSec) {
+  for (const n of npcs) {
+    const idleBob = Math.sin(nowSec * 3.0 + n.x) * 0.03;
+    drawBox3D(n.x, n.y + idleBob, n.z, n.sx, n.sy, n.sz, n.top, n.side, n.dark, bobOffsetY, outsideBoost);
+    drawBox3D(n.x, n.y + n.sy * 0.5 + 0.24 + idleBob, n.z, 0.38, 0.38, 0.36, n.top, "#f8d5b8", "#c2926b", bobOffsetY, outsideBoost);
+
+    const headPt = projectPoint(n.x, n.y + n.sy * 0.5 + 0.62 + idleBob, n.z, bobOffsetY);
+    if (headPt && headPt.z <= 22) {
+      const sc = Math.max(0.35, Math.min(1.3, 6.5 / headPt.z));
+      ctx.save();
+      ctx.font = `700 ${Math.round(13 * sc)}px "Noto Sans HK", "PingFang HK", sans-serif`;
+      const m = ctx.measureText(n.name);
+      const px = 7 * sc, bw = m.width + px * 2, bh = 20 * sc;
+      ctx.globalAlpha = Math.max(0.4, Math.min(0.95, 1.15 - headPt.z * 0.04));
+      ctx.fillStyle = n.badgeBg;
+      ctx.fillRect(headPt.x - bw * 0.5, headPt.y - bh * 0.5, bw, bh);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(headPt.x - bw * 0.5, headPt.y - bh * 0.5, bw, bh);
+      ctx.fillStyle = n.badgeFg;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(n.name, headPt.x, headPt.y + 0.5 * sc);
+      ctx.restore();
+    }
+  }
+
+  for (const lb of worldLabels) {
+    const pt = projectPoint(lb.x, lb.y, lb.z, bobOffsetY);
+    if (!pt || pt.z > 22) continue;
+    const scale = Math.max(0.35, Math.min(1.4, (7.5 / pt.z) * lb.scale));
+    ctx.save();
+    ctx.font = `700 ${Math.round(14 * scale)}px "Noto Sans HK", "PingFang HK", sans-serif`;
+    const metrics = ctx.measureText(lb.text);
+    const padX = 8 * scale;
+    const boxW = metrics.width + padX * 2;
+    const boxH = 22 * scale;
+    ctx.globalAlpha = Math.max(0.35, Math.min(0.95, 1.15 - pt.z * 0.04));
+    ctx.fillStyle = lb.bg;
+    ctx.fillRect(pt.x - boxW * 0.5, pt.y - boxH * 0.5, boxW, boxH);
+    ctx.strokeStyle = "rgba(255,255,255,0.45)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(pt.x - boxW * 0.5, pt.y - boxH * 0.5, boxW, boxH);
+    ctx.fillStyle = lb.fg;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(lb.text, pt.x, pt.y + 0.5 * scale);
+    ctx.restore();
+  }
 }
 
 function update(dt) {
@@ -771,11 +951,12 @@ function update(dt) {
   const len = Math.hypot(mx, mz);
   if (len > 0.05) {
     const clamped = Math.min(1, len);
-    const speed = 3.85 * clamped;
-    player.x = Math.max(-3.4, Math.min(3.4, player.x + (mx / len) * speed * dt));
-    player.z = Math.max(-3.4, Math.min(3.6, player.z + (mz / len) * speed * dt));
+    const speed = 4.15 * clamped;
+    const nx = player.x + (mx / len) * speed * dt;
+    const nz = player.z + (mz / len) * speed * dt;
+    if (canMoveTo(nx, player.z)) player.x = nx;
+    if (canMoveTo(player.x, nz)) player.z = nz;
 
-    // Footstep sound & gentle bob
     state.stepAccum += clamped * dt * 8.5;
     if (state.stepAccum >= 1) {
       state.stepAccum = 0;
@@ -783,6 +964,29 @@ function update(dt) {
     }
   } else {
     state.stepAccum = 0;
+  }
+
+  const zone = getCurrentZone();
+  if (zone !== state.lastZone) {
+    state.lastZone = zone;
+    if (zone === "門外行人路") setToast("🚶 行咗出行人路，前面有斑馬線同馬路！");
+    else if (zone === "斑馬線過路處") setToast("🦓 行緊斑馬線，留意左右來車！");
+    else if (zone === "出面馬路") setToast("⚠️ 企咗喺出面馬路！留意來往車輛！");
+    else if (zone.includes("其他舖位")) setToast(`🏬 嚟到${zone}，入面有 NPC 可以傾偈`);
+    else setToast("🏪 返返入七仔鋪內");
+  }
+
+  for (const car of cars) {
+    car.x += car.vx * dt;
+    if (car.vx > 0 && car.x > 12.5) car.x = -12.5;
+    if (car.vx < 0 && car.x < -12.5) car.x = 12.5;
+
+    if (Math.abs(player.x - car.x) < 1.55 && Math.abs(player.z - car.z) < 1.15) {
+      state.chaos = Math.min(100, state.chaos + 22);
+      car.x += (car.vx > 0 ? 2.4 : -2.4);
+      SFX.honk();
+      setToast("🚗 俾出面馬路嘅車響咹嚇親！混亂度 +22%");
+    }
   }
 
   state.dayTimer -= dt;
@@ -810,7 +1014,6 @@ function update(dt) {
     player.held.z = player.z + fz * 0.72;
   }
 
-  // Ambient eerie hum when chaos is high or light is off
   state.creepyAccum += dt * (state.lightOn ? 0.35 : 0.9);
   if (state.creepyAccum >= 4.2 && (state.chaos > 25 || !state.lightOn)) {
     state.creepyAccum = 0;
@@ -828,7 +1031,7 @@ function update(dt) {
     if (it.kind === "slide" && it.onShelfSlot !== null) {
       if (!playerLooking || !state.lightOn) {
         it.x += it.slideDir * 0.45 * dt;
-        if (Math.abs(it.x - 1.9) > 1.05) {
+        if (Math.abs(it.x - 2.2) > 1.05) {
           shelfSlots[it.onShelfSlot].occupied = null;
           it.onShelfSlot = null;
           it.y = it.scale * 0.5;
@@ -840,10 +1043,10 @@ function update(dt) {
       }
     } else if (it.kind === "inflate" && it.onShelfSlot !== null) {
       it.scale += 0.045 * dt;
-      it.y = 1.15 + it.scale * 0.5;
+      it.y = 1.21 + it.scale * 0.5;
       if (it.scale >= 0.58) {
         it.scale = it.baseScale;
-        it.y = 1.15 + it.scale * 0.5;
+        it.y = 1.21 + it.scale * 0.5;
         state.chaos = Math.min(100, state.chaos + 18);
         SFX.pop();
         setToast(`🎈「${it.name}」膨脹爆開！混亂度 +18%`);
@@ -855,9 +1058,10 @@ function update(dt) {
 
   if (state.chaos >= 100) {
     SFX.pop();
-    endGame("🌪️ 七仔爆煲失控！", "架上邪門貨品集體造反，混亂度上到 100%，被迫落閘。");
+    endGame("🌪️ 街區爆煲失控！", "混亂度上到 100%，呢更被迫落閘。");
   }
 
+  document.getElementById("ui-zone").textContent = zone;
   document.getElementById("ui-day").textContent = `${state.day} / ${state.maxDays}`;
   document.getElementById("ui-time").textContent = `${Math.max(0, Math.ceil(state.dayTimer))}s`;
   document.getElementById("ui-money").textContent = `$${state.money}`;
@@ -866,16 +1070,21 @@ function update(dt) {
   document.getElementById("ui-sfx").textContent = sfxEnabled ? "開" : "關";
 }
 
-function render() {
-  // Subtle fluorescent flicker when chaos > 65
+function render(nowSec) {
   const flicker = state.lightOn && state.chaos > 65 && Math.sin(performance.now() * 0.035) > 0.88;
-  ctx.fillStyle = (state.lightOn && !flicker) ? "#16241d" : "#070b09";
+  const isOutside = player.z > 3.55;
+  ctx.fillStyle = isOutside ? "#0a1016" : ((state.lightOn && !flicker) ? "#16241d" : "#070b09");
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   const bobOffsetY = Math.sin(state.stepAccum * Math.PI * 2) * 0.025;
+  const outsideBoost = isOutside ? 1.18 : 1.0;
 
   for (const b of staticBoxes) {
-    drawBox3D(b.x, b.y, b.z, b.sx, b.sy, b.sz, b.top, b.side, b.dark, bobOffsetY);
+    drawBox3D(b.x, b.y, b.z, b.sx, b.sy, b.sz, b.top, b.side, b.dark, bobOffsetY, outsideBoost);
+  }
+
+  for (const car of cars) {
+    drawBox3D(car.x, car.y, car.z, car.sx, car.sy, car.sz, car.top, car.side, car.dark, bobOffsetY, outsideBoost);
   }
 
   const sortedItems = [...items].sort((a, b) => {
@@ -885,42 +1094,48 @@ function render() {
   });
 
   for (const it of sortedItems) {
-    drawBox3D(it.x, it.y, it.z, it.scale, it.scale, it.scale, it.top, it.side, it.dark, bobOffsetY);
+    drawBox3D(it.x, it.y, it.z, it.scale, it.scale, it.scale, it.top, it.side, it.dark, bobOffsetY, outsideBoost);
   }
 
-  // Subtle vignette for realism & tension
+  drawNpcsAndLabels(bobOffsetY, outsideBoost, nowSec);
+
   const grad = ctx.createRadialGradient(
     canvas.width * 0.5, canvas.height * 0.5, Math.min(canvas.width, canvas.height) * 0.25,
-    canvas.width * 0.5, canvas.height * 0.5, Math.max(canvas.width, canvas.height) * 0.72
+    canvas.width * 0.5, canvas.height * 0.5, Math.max(canvas.width, canvas.height) * 0.74
   );
   grad.addColorStop(0, "rgba(0,0,0,0)");
-  grad.addColorStop(1, state.lightOn ? "rgba(6,10,8,0.42)" : "rgba(4,5,6,0.72)");
+  grad.addColorStop(1, isOutside ? "rgba(4,8,14,0.45)" : (state.lightOn ? "rgba(6,10,8,0.38)" : "rgba(4,5,6,0.72)"));
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   const promptEl = document.getElementById("prompt");
   if (!state.started) {
-    promptEl.textContent = "撳「入鋪開工」開始";
+    promptEl.textContent = "撳「行入街區開始」遊玩";
     return;
   }
   if (player.held) {
-    const dCash = Math.hypot(-2.1 - player.x, 1.0 - player.z);
-    if (dCash < 2.55) {
+    const dCash = Math.hypot(-2.5 - player.x, 0.8 - player.z);
+    if (dCash < 2.65) {
       promptEl.textContent = `撳「收錢 ($)」嘟走「${player.held.name}」（+$${player.held.price}）`;
     } else {
-      promptEl.textContent = `拎住：${player.held.name} ｜ 行去右邊貨架擺上，或去左邊收銀台收錢`;
+      promptEl.textContent = `拎住：${player.held.name} ｜ 擺上右邊貨架，或去七仔左邊收銀台收錢`;
     }
   } else {
-    let near = null;
+    let nearItem = null;
     for (const it of items) {
-      if (Math.hypot(it.x - player.x, it.z - player.z) < 2.45) {
-        near = it;
+      if (Math.hypot(it.x - player.x, it.z - player.z) < 2.4) {
+        nearItem = it;
         break;
       }
     }
-    promptEl.textContent = near
-      ? `撳「拎/放/架」拎起「${near.name}」（售價 $${near.price}）`
-      : `行路方向已按視角調整 ｜ 埋去貨品撳「拎/放/架」`;
+    const nearNpc = getNearbyNpc(2.6);
+    if (nearItem) {
+      promptEl.textContent = `撳「拎/放/傾」拎起「${nearItem.name}」（售價 $${nearItem.price}）`;
+    } else if (nearNpc) {
+      promptEl.textContent = `撳「拎/放/傾」同「${nearNpc.name}」傾偈`;
+    } else {
+      promptEl.textContent = `${getCurrentZone()} ｜ 每個舖位都有 NPC`;
+    }
   }
 }
 
@@ -929,7 +1144,7 @@ function loop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
   update(dt);
-  render();
+  render(now / 1000);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
