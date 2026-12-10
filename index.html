@@ -3,705 +3,469 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>功課日曆 Pro | Homework Planner</title>
+  <title>功課日曆 Pro</title>
   <style>
     :root {
-      --bg: #f6f1e7;
-      --card: #fffdf9;
-      --fg: #18181b;
-      --muted: #efe9dc;
-      --muted-fg: #6b665c;
-      --border: #d8d0c0;
-      --primary: #ea580c;
-      --primary-fg: #ffffff;
-      --accent: #f9ede4;
-      --highlight: #fde68a;
-      --exam-bg: #e0e7ff;
-      --exam-fg: #1e3a8a;
-      --danger: #dc2626;
-      --danger-bg: #fef2f2;
-      --ok: #15803d;
-      --ok-bg: #f0fdf4;
-      --radius-lg: 18px;
-      --radius-md: 10px;
-      --shadow: 4px 4px 0 #18181b;
-      --shadow-sm: 3px 3px 0 #18181b;
+      --bg: #f6f1e7; --card: #fffdf9; --fg: #18181b; --muted: #efe9dc;
+      --muted-fg: #6b665c; --border: #d8d0c0; --primary: #ea580c;
+      --primary-fg: #ffffff; --accent: #f9ede4; --highlight: #fde68a;
+      --exam-bg: #e0e7ff; --exam-fg: #1e3a8a; --danger: #dc2626;
+      --danger-bg: #fef2f2; --ok: #15803d; --ok-bg: #f0fdf4;
+      --r-lg: 18px; --r-md: 10px; --sh: 4px 4px 0 #18181b; --sh-sm: 3px 3px 0 #18181b;
     }
-
     * { box-sizing: border-box; }
-
     body {
-      margin: 0;
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--fg);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      line-height: 1.5;
-      padding: 24px 16px 64px;
+      margin: 0; min-height: 100vh; background: var(--bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", sans-serif;
+      line-height: 1.5; padding: 20px 14px 64px;
     }
-
-    .container { max-width: 1120px; margin: 0 auto; }
-
+    .wrap { max-width: 1120px; margin: 0 auto; }
     header {
-      margin-bottom: 22px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      margin-bottom: 18px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 10px;
     }
-
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
+    .eyebrow { margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 0.2em; color: var(--primary); }
+    h1 { margin: 2px 0 0; font-size: clamp(28px, 5vw, 40px); font-weight: 800; line-height: 1.1; }
+    .head-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .nav-link {
+      text-decoration: none; background: var(--primary); color: var(--primary-fg);
+      border: 2px solid var(--fg); border-radius: var(--r-md); padding: 6px 12px;
+      font-size: 13px; font-weight: 800; box-shadow: var(--sh-sm);
     }
-
-    .nav-page-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-      background: var(--primary);
-      color: var(--primary-fg);
-      border: 2px solid var(--fg);
-      border-radius: var(--radius-md);
-      padding: 7px 14px;
-      font-size: 13px;
-      font-weight: 800;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .nav-page-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: none;
-    }
-
-    .eyebrow {
-      margin: 0;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.25em;
-      text-transform: uppercase;
-      color: var(--primary);
-    }
-
-    h1 {
-      margin: 4px 0 0;
-      font-size: clamp(30px, 5vw, 44px);
-      font-weight: 800;
-      line-height: 1.1;
-    }
-
     .box {
-      background: var(--card);
-      border: 2px solid var(--fg);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: var(--shadow);
+      background: var(--card); border: 2px solid var(--fg); border-radius: var(--r-lg);
+      padding: 18px; box-shadow: var(--sh);
     }
-
-    .top-stats {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-      margin-bottom: 22px;
+    .stats { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 18px; }
+    @media (min-width: 760px) { .stats { grid-template-columns: 1fr 1fr; } }
+    .row-b { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .title-sm { margin: 0; font-size: 17px; font-weight: 800; }
+    .pct { font-size: 22px; font-weight: 800; }
+    .track { margin-top: 8px; height: 14px; background: var(--muted); border: 2px solid var(--fg); border-radius: 999px; overflow: hidden; }
+    .fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.25s; }
+    .note { margin: 6px 0 0; font-size: 13px; color: var(--muted-fg); }
+    .layout { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    @media (min-width: 940px) { .layout { grid-template-columns: 1fr 340px; align-items: start; } }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .seg { display: inline-flex; border: 2px solid var(--fg); border-radius: var(--r-md); overflow: hidden; background: var(--muted); }
+    .seg button { border: none; background: transparent; color: var(--fg); padding: 6px 11px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .seg button.on { background: var(--primary); color: var(--primary-fg); }
+    .cal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 1; }
+    .cal-title { margin: 0; font-size: 18px; font-weight: 800; }
+    .arrow { background: var(--card); color: var(--fg); border: 2px solid var(--fg); border-radius: var(--r-md); padding: 4px 11px; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .wk-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 12px; font-weight: 700; color: var(--muted-fg); margin-bottom: 4px; }
+    .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .cell {
+      min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 5px 3px; border-radius: var(--r-md); border: 2px solid transparent; background: transparent;
+      color: var(--fg); font-size: 14px; font-weight: 700; cursor: pointer;
     }
-
-    @media (min-width: 760px) {
-      .top-stats { grid-template-columns: 1fr 1fr; }
+    .cell.wk { min-height: 88px; justify-content: flex-start; gap: 3px; }
+    .cell.today:not(.sel) { border-color: var(--primary); }
+    .cell.sel { border-color: var(--fg); background: var(--primary); color: var(--primary-fg); }
+    .cell.hot:not(.sel) .num { color: var(--danger); }
+    .badges-col { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; }
+    .badge { font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 999px; background: var(--highlight); color: var(--fg); }
+    .badge.exam { background: var(--exam-bg); color: var(--exam-fg); }
+    .badge.hot { background: var(--danger); color: #fff; }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .cell.sel .badge:not(.hot):not(.ok) { background: var(--card); color: var(--fg); }
+    .pill { width: 100%; font-size: 10px; font-weight: 700; padding: 1px 4px; border-radius: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+    .day-sec { margin-top: 18px; padding-top: 14px; border-top: 2px dashed var(--border); }
+    .day-sec h3 { margin: 0 0 10px; font-size: 16px; font-weight: 800; }
+    .day-sec h4 { margin: 12px 0 8px; font-size: 14px; font-weight: 800; }
+    .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+    .card-item { padding: 11px 13px; border-radius: var(--r-md); border: 2px solid var(--border); background: var(--muted); display: flex; flex-direction: column; gap: 7px; }
+    .card-item.exam { background: var(--exam-bg); border-color: #93c5fd; }
+    .card-item.note { background: var(--accent); }
+    .card-item.hot { border-color: var(--danger); background: var(--danger-bg); }
+    .card-item.ok { background: var(--ok-bg); border-color: #bbf7d0; }
+    .item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .item-t { margin: 0; font-size: 15px; font-weight: 800; word-break: break-word; }
+    .item-t.done { color: var(--muted-fg); text-decoration: line-through; }
+    .item-t.hot { color: var(--danger); }
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .tag { font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; border: 1.5px solid var(--fg); background: var(--card); }
+    .tag.hot { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .tag.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .del { background: none; border: none; color: var(--danger); font-size: 12px; font-weight: 800; cursor: pointer; }
+    select.st { padding: 4px 7px; border-radius: 8px; border: 2px solid var(--fg); background: var(--card); color: var(--fg); font-size: 12px; font-weight: 700; }
+    .side { display: flex; flex-direction: column; gap: 18px; }
+    label.fl { display: block; font-size: 13px; font-weight: 700; margin: 10px 0 4px; }
+    .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    input.fi, select.fs {
+      width: 100%; min-width: 0; max-width: 100%; padding: 8px 10px;
+      border-radius: var(--r-md); border: 2px solid var(--border); background: var(--bg);
+      color: var(--fg); font-size: 14px; font-family: inherit;
     }
-
-    .row-between {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
+    .sub-btn {
+      margin-top: 14px; width: 100%; padding: 10px; border-radius: var(--r-md);
+      border: 2px solid var(--fg); background: var(--primary); color: var(--primary-fg);
+      font-size: 15px; font-weight: 800; box-shadow: var(--sh-sm); cursor: pointer;
     }
-
-    .card-title { margin: 0; font-size: 17px; font-weight: 800; }
-
-    .pct-big {
-      font-size: 24px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .bar-track {
-      margin-top: 10px;
-      height: 14px;
-      background: var(--muted);
-      border: 2px solid var(--fg);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--primary);
-      transition: width 0.3s ease;
-    }
-
-    .sub-note {
-      margin: 8px 0 0;
-      font-size: 13px;
-      color: var(--muted-fg);
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 22px;
-    }
-
-    @media (min-width: 940px) {
-      .layout {
-        grid-template-columns: 1fr 350px;
-        align-items: start;
-      }
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .seg-group {
-      display: inline-flex;
-      border: 2px solid var(--fg);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      background: var(--muted);
-    }
-
-    .seg-btn {
-      border: none;
-      background: transparent;
-      color: var(--fg);
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .seg-btn.active {
-      background: var(--primary);
-      color: var(--primary-fg);
-    }
-
-    .cal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .cal-month { margin: 0; font-size: 19px; font-weight: 800; }
-
-    .nav-btn {
-      background: var(--card);
-      color: var(--fg);
-      border: 2px solid var(--fg);
-      border-radius: var(--radius-md);
-      padding: 5px 12px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .nav-btn:hover { background: var(--accent); }
-
-    .week-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted-fg);
-      margin-bottom: 4px;
-    }
-
-    .days-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 5px;
-    }
-
-    .day-cell {
-      min-height: 62px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 4px;
-      border-radius: var(--radius-md);
-      border: 2px solid transparent;
-      background: transparent;
-      color: var(--fg);
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .day-cell.week-mode { min-height: 92px; justify-content: flex-start; gap: 4px; }
-
-    .day-cell:hover { border-color: var(--border); background: var(--accent); }
-    .day-cell.today:not(.selected) { border-color: var(--primary); }
-    .day-cell.selected {
-      border-color: var(--fg);
-      background: var(--primary);
-      color: var(--primary-fg);
-    }
-    .day-cell.urgent-day:not(.selected) .day-num { color: var(--danger); }
-
-    .day-badges {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      width: 100%;
-    }
-
-    .day-badge {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: var(--highlight);
-      color: var(--fg);
-      line-height: 1.3;
-    }
-
-    .day-badge.exam { background: var(--exam-bg); color: var(--exam-fg); }
-    .day-badge.urgent { background: var(--danger); color: #fff; }
-    .day-badge.done { background: var(--ok-bg); color: var(--ok); }
-    .day-cell.selected .day-badge:not(.urgent):not(.done) {
-      background: var(--card);
-      color: var(--fg);
-    }
-
-    .mini-pill {
-      width: 100%;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 5px;
-      border-radius: 6px;
-      text-align: left;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      border: 1px solid rgba(24,24,27,0.2);
-    }
-
-    .section-divider {
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 2px dashed var(--border);
-    }
-
-    .section-divider h3 { margin: 0 0 12px; font-size: 16px; font-weight: 800; }
-
-    .sub-block-title {
-      margin: 14px 0 8px;
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .hw-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .hw-card {
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      border: 2px solid var(--border);
-      background: var(--muted);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .hw-card.exam-card {
-      background: var(--exam-bg);
-      border-color: #93c5fd;
-    }
-
-    .hw-card.note-card {
-      background: var(--accent);
-      border-color: var(--border);
-    }
-
-    .hw-card.urgent {
-      border-color: var(--danger);
-      background: var(--danger-bg);
-    }
-
-    .hw-card.done-card {
-      background: var(--ok-bg);
-      border-color: #bbf7d0;
-    }
-
-    .hw-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .hw-title {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 800;
-      word-break: break-word;
-    }
-
-    .hw-title.done { color: var(--muted-fg); text-decoration: line-through; }
-    .hw-title.urgent { color: var(--danger); }
-
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin-top: 4px;
-    }
-
-    .tag {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1.5px solid var(--fg);
-    }
-
-    .countdown-tag {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--card);
-      border: 1.5px solid var(--border);
-    }
-
-    .countdown-tag.urgent {
-      background: var(--danger);
-      color: #fff;
-      border-color: var(--danger);
-    }
-
-    .countdown-tag.done {
-      background: var(--ok);
-      color: #fff;
-      border-color: var(--ok);
-    }
-
-    .hw-bottom {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .stage-select {
-      padding: 4px 8px;
-      border-radius: 8px;
-      border: 2px solid var(--fg);
-      background: var(--card);
-      color: var(--fg);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .del-btn {
-      background: transparent;
-      border: none;
-      color: var(--danger);
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      padding: 4px 6px;
-    }
-
-    .del-btn:hover { text-decoration: underline; }
-
-    .aside-stack { display: flex; flex-direction: column; gap: 20px; }
-
-    .field-label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      margin: 10px 0 4px;
-    }
-
-    .field-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 10px;
-    }
-
-    .field-input, .field-select {
-      width: 100%;
-      min-width: 0;
-      max-width: 100%;
-      padding: 8px 10px;
-      border-radius: var(--radius-md);
-      border: 2px solid var(--border);
-      background: var(--bg);
-      color: var(--fg);
-      font-size: 14px;
-      font-family: inherit;
-    }
-
-    .field-input:focus, .field-select:focus {
-      outline: none;
-      border-color: var(--primary);
-      background: var(--card);
-    }
-
-    .submit-btn {
-      margin-top: 14px;
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: var(--radius-md);
-      border: 2px solid var(--fg);
-      background: var(--primary);
-      color: var(--primary-fg);
-      font-size: 15px;
-      font-weight: 800;
-      box-shadow: var(--shadow-sm);
-      cursor: pointer;
-    }
-
-    .submit-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: none;
-    }
-
-    .upcoming-list {
-      list-style: none;
-      margin: 10px 0 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 13px;
-    }
-
-    .upcoming-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .upcoming-title {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-weight: 700;
-    }
-
-    .urgent-text { color: var(--danger); font-weight: 800; }
-    .muted-date { color: var(--muted-fg); font-variant-numeric: tabular-nums; }
+    .up-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; font-size: 13px; }
+    .up-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    .up-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+    .hot-txt { color: var(--danger); font-weight: 800; }
+    .mut-txt { color: var(--muted-fg); }
   </style>
 </head>
 <body>
-  <main class="container">
+  <main class="wrap">
     <header>
       <div>
-        <p class="eyebrow">Homework Planner Pro</p>
+        <p class="eyebrow">HOMEWORK PLANNER PRO</p>
         <h1>功課日曆</h1>
       </div>
-      <div class="header-actions">
-        <div class="seg-group" role="group" aria-label="檢視模式">
-          <button type="button" class="seg-btn active" id="viewCalendarBtn">月曆 / 週曆</button>
-          <button type="button" class="seg-btn" id="viewListBtn">緊急清單</button>
+      <div class="head-right">
+        <div class="seg">
+          <button type="button" id="tabCal" class="on">月曆 / 週曆</button>
+          <button type="button" id="tabList">緊急清單</button>
         </div>
-        <a href="./notes.html" class="nav-page-btn">考試與筆記 →</a>
+        <a href="./notes.html" class="nav-link">考試與筆記 →</a>
       </div>
     </header>
 
-    <section class="top-stats">
+    <section class="stats">
       <div class="box">
-        <div class="row-between">
-          <h2 class="card-title">總完成進度</h2>
-          <span id="overallPct" class="pct-big">0%</span>
-        </div>
-        <div class="bar-track" role="progressbar" id="overallBarTrack" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <div class="bar-fill" id="overallBarFill"></div>
-        </div>
-        <p class="sub-note" id="overallSummary">已完成 0 / 0 份功課</p>
+        <div class="row-b"><h2 class="title-sm">總完成進度</h2><span id="allPct" class="pct">0%</span></div>
+        <div class="track"><div id="allFill" class="fill"></div></div>
+        <p id="allSum" class="note">已完成 0 / 0 份功課</p>
       </div>
-
       <div class="box">
-        <div class="row-between">
-          <h2 class="card-title">呢個禮拜完成咗</h2>
-          <span id="weekPct" class="pct-big">0%</span>
-        </div>
-        <div class="bar-track" role="progressbar" id="weekBarTrack" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <div class="bar-fill" id="weekBarFill"></div>
-        </div>
-        <p class="sub-note" id="weekSummary"></p>
+        <div class="row-b"><h2 class="title-sm">呢個禮拜完成咗</h2><span id="wkPct" class="pct">0%</span></div>
+        <div class="track"><div id="wkFill" class="fill"></div></div>
+        <p id="wkSum" class="note"></p>
       </div>
     </section>
 
     <div class="layout">
-      <section class="box" id="mainPanel">
-        <div id="calendarSection">
+      <section class="box">
+        <div id="calBox">
           <div class="toolbar">
-            <div class="cal-header" style="margin:0; flex:1;">
-              <button type="button" class="nav-btn" id="prevBtn" aria-label="上一期">‹</button>
-              <h2 class="cal-month" id="periodLabel"></h2>
-              <button type="button" class="nav-btn" id="nextBtn" aria-label="下一期">›</button>
+            <div class="cal-top">
+              <button type="button" id="prevBtn" class="arrow">‹</button>
+              <h2 id="periodLbl" class="cal-title"></h2>
+              <button type="button" id="nextBtn" class="arrow">›</button>
             </div>
-            <div class="seg-group" role="group" aria-label="月曆或週曆">
-              <button type="button" class="seg-btn active" id="modeMonthBtn">月曆</button>
-              <button type="button" class="seg-btn" id="modeWeekBtn">週曆</button>
+            <div class="seg">
+              <button type="button" id="mBtn" class="on">月曆</button>
+              <button type="button" id="wBtn">週曆</button>
             </div>
           </div>
-
-          <div class="week-grid">
-            <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
-          </div>
-          <div class="days-grid" id="calendarGrid"></div>
-
-          <div class="section-divider">
-            <h3 id="selectedDateHeading"></h3>
-            <div id="dayHomeworkContainer"></div>
-            <div id="dayExamsContainer"></div>
-            <div id="dayNotesContainer"></div>
+          <div class="wk-head"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
+          <div id="grid" class="days"></div>
+          <div class="day-sec">
+            <h3 id="dayHead"></h3>
+            <div id="dayHw"></div>
+            <div id="dayEx"></div>
+            <div id="dayNt"></div>
           </div>
         </div>
 
-        <div id="listSection" style="display:none;">
+        <div id="listBox" style="display:none;">
           <div class="toolbar">
-            <h2 class="card-title">按緊急程度排序清單</h2>
-            <select id="subjectFilter" class="field-select" style="width:auto;" aria-label="篩選科目">
-              <option value="ALL">全部科目</option>
-            </select>
+            <h2 class="title-sm">按緊急程度排序清單</h2>
+            <select id="subjSel" class="fs" style="width:auto;"><option value="ALL">全部科目</option></select>
           </div>
-          <div id="urgentListContainer"></div>
+          <div id="listBody"></div>
         </div>
       </section>
 
-      <aside class="aside-stack">
-        <form class="box" id="addHomeworkForm">
-          <h2 class="card-title">新增功課</h2>
-
-          <label class="field-label" for="hwTitle">功課標題</label>
-          <input class="field-input" id="hwTitle" type="text" maxlength="200" placeholder="例如：數學練習 P.32" required />
-
-          <div class="field-row">
+      <aside class="side">
+        <form id="addForm" class="box">
+          <h2 class="title-sm">新增功課</h2>
+          <label class="fl" for="tIn">功課標題</label>
+          <input id="tIn" class="fi" type="text" placeholder="例如：數學練習 P.32" required />
+          <div class="two">
             <div>
-              <label class="field-label" for="hwSubject">科目</label>
-              <input class="field-input" id="hwSubject" type="text" maxlength="40" placeholder="例如：數學" />
+              <label class="fl" for="sIn">科目</label>
+              <input id="sIn" class="fi" type="text" placeholder="例如：數學" />
             </div>
             <div>
-              <label class="field-label" for="hwPriority">難度 / 重要程度</label>
-              <select class="field-select" id="hwPriority">
+              <label class="fl" for="pSel">難度 / 重要程度</label>
+              <select id="pSel" class="fs">
                 <option value="高">高（重要 / 難）</option>
                 <option value="中" selected>中（一般）</option>
                 <option value="低">低（輕鬆）</option>
               </select>
             </div>
           </div>
-
-          <div class="field-row">
+          <div class="two">
             <div>
-              <label class="field-label" for="hwDueDate">截止日期</label>
-              <input class="field-input" id="hwDueDate" type="date" required />
+              <label class="fl" for="dIn">截止日期</label>
+              <input id="dIn" class="fi" type="date" required />
             </div>
             <div>
-              <label class="field-label" for="hwDueTime">截止時間</label>
-              <input class="field-input" id="hwDueTime" type="time" value="23:59" />
+              <label class="fl" for="tmIn">截止時間</label>
+              <input id="tmIn" class="fi" type="time" value="23:59" />
             </div>
           </div>
-
-          <label class="field-label" for="hwStage">初始進度</label>
-          <select class="field-select" id="hwStage">
+          <label class="fl" for="stSel">初始進度</label>
+          <select id="stSel" class="fs">
             <option value="0">未開始 (0%)</option>
             <option value="50">做緊 (50%)</option>
             <option value="100">已提交 (100%)</option>
           </select>
-
-          <button type="submit" class="submit-btn">＋ 加入功課</button>
+          <button type="submit" class="sub-btn">＋ 加入功課</button>
         </form>
 
         <section class="box">
-          <h2 class="card-title">就嚟截止</h2>
-          <div id="upcomingContainer"></div>
+          <h2 class="title-sm">就嚟截止</h2>
+          <div id="upBox"></div>
         </section>
       </aside>
     </div>
   </main>
 
   <script>
-    const STORAGE_KEY = "homework_calendar_pro_v1";
-    const EXAMS_KEY = "homework_planner_exams_v1";
-    const NOTES_KEY = "homework_planner_notes_v1";
-    const SUBJECT_COLORS = ["#fde68a", "#bfdbfe", "#fbcfe8", "#bbf7d0", "#ddd6fe", "#fed7aa"];
+    const HW_K = "homework_calendar_pro_v1", EX_K = "homework_planner_exams_v1", NT_K = "homework_planner_notes_v1";
+    const COLS = ["#fde68a", "#bfdbfe", "#fbcfe8", "#bbf7d0", "#ddd6fe", "#fed7aa"];
+    const p2 = (n) => String(n).padStart(2, "0");
+    const fmt = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+    const parts = (s) => { const [y, m, d] = s.split("-").map(Number); return { y, m, d }; };
+    const addD = (s, n) => { const { y, m, d } = parts(s); return fmt(new Date(y, m - 1, d + n)); };
+    const diffD = (a, b) => {
+      const pa = parts(a), pb = parts(b);
+      return Math.round((Date.UTC(pa.y, pa.m - 1, pa.d) - Date.UTC(pb.y, pb.m - 1, pb.d)) / 86400000);
+    };
+    const done = (h) => Number(h.progress) >= 100;
+    const hot = (h, td) => !done(h) && h.due_date <= addD(td, 1);
+    const wkRng = (td) => {
+      const { y, m, d } = parts(td), dt = new Date(y, m - 1, d);
+      const su = new Date(y, m - 1, d - dt.getDay());
+      const sa = new Date(su.getFullYear(), su.getMonth(), su.getDate() + 6);
+      return { start: fmt(su), end: fmt(sa) };
+    };
+    const colOf = (s) => {
+      if (!s) return "#e5e7eb";
+      let h = 0; for (let i = 0; i < s.length; i++) h = s.charCodeAt(i) + ((h << 5) - h);
+      return COLS[Math.abs(h) % COLS.length];
+    };
+    const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const load = (k) => { try { const r = JSON.parse(localStorage.getItem(k)); return Array.isArray(r) ? r : []; } catch { return []; } };
+    const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const pRank = (p) => (p === "高" ? 0 : p === "中" ? 1 : 2);
+    const uScore = (h, td) => (done(h) ? 999999 : diffD(h.due_date, td) * 10 + pRank(h.priority || "中"));
 
-    const pad = (n) => String(n).padStart(2, "0");
-    const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const today = fmt(new Date());
+    let hws = load(HW_K), exs = load(EX_K), nts = load(NT_K);
+    let tab = "cal", mode = "m", selDate = today, subjF = "ALL";
+    let anchor = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
 
-    const toParts = (iso) => {
-      const [y, m, d] = iso.split("-").map(Number);
-      return { y, m, d };
+    const dIn = document.getElementById("dIn");
+    dIn.value = selDate;
+
+    function cdTag(h) {
+      if (done(h)) return { txt: "已提交 ✓", cls: "ok" };
+      const df = diffD(h.due_date, today);
+      if (df < 0) return { txt: `已過期 ${Math.abs(df)} 日`, cls: "hot" };
+      if (df === 0) return { txt: "今日到期！", cls: "hot" };
+      if (df === 1) return { txt: "仲有 1 日到期！", cls: "hot" };
+      return { txt: `仲有 ${df} 日到期`, cls: "" };
+    }
+
+    function cardEl(h, showFullDate) {
+      const isD = done(h), isH = hot(h, today), cd = cdTag(h);
+      const li = document.createElement("li");
+      li.className = `card-item ${isH ? "hot" : isD ? "ok" : ""}`;
+      const dtTxt = showFullDate ? `${h.due_date} ${h.due_time || ""}` : (h.due_time ? `截止 ${h.due_time}` : "");
+      li.innerHTML = `
+        <div class="item-top">
+          <div>
+            <p class="item-t ${isD ? "done" : isH ? "hot" : ""}">${esc(h.title)}</p>
+            <div class="tags">
+              <span class="tag" style="background:${colOf(h.subject)}">${esc(h.subject || "一般")}</span>
+              <span class="tag">難度：${esc(h.priority || "中")}</span>
+              <span class="tag ${cd.cls}">${esc(cd.txt)}</span>
+              ${dtTxt ? `<span class="mut-txt" style="font-size:12px;">${esc(dtTxt)}</span>` : ""}
+            </div>
+          </div>
+          <button type="button" class="del">刪除</button>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;">進度：
+            <select class="st">
+              <option value="0" ${Number(h.progress) === 0 ? "selected" : ""}>未開始 (0%)</option>
+              <option value="50" ${Number(h.progress) === 50 ? "selected" : ""}>做緊 (50%)</option>
+              <option value="100" ${Number(h.progress) >= 100 ? "selected" : ""}>已提交 (100%)</option>
+            </select>
+          </label>
+        </div>`;
+      li.querySelector(".st").onchange = (e) => {
+        hws = hws.map((x) => (x.id === h.id ? { ...x, progress: Number(e.target.value) } : x));
+        save(HW_K, hws); render();
+      };
+      li.querySelector(".del").onclick = () => {
+        hws = hws.filter((x) => x.id !== h.id);
+        save(HW_K, hws); render();
+      };
+      return li;
+    }
+
+    function renderStats() {
+      const tot = hws.length, dn = hws.filter(done).length;
+      const pct = tot ? Math.round((dn / tot) * 100) : 0;
+      document.getElementById("allPct").textContent = `${pct}%`;
+      document.getElementById("allFill").style.width = `${pct}%`;
+      document.getElementById("allSum").textContent = `已完成 ${dn} / ${tot} 份功課`;
+
+      const wr = wkRng(today);
+      const inW = hws.filter((h) => h.due_date >= wr.start && h.due_date <= wr.end);
+      const wDn = inW.filter(done).length;
+      const wPct = inW.length ? Math.round((wDn / inW.length) * 100) : 0;
+      document.getElementById("wkPct").textContent = `${wPct}%`;
+      document.getElementById("wkFill").style.width = `${wPct}%`;
+      document.getElementById("wkSum").textContent = inW.length
+        ? `已完成 ${wDn} / ${inW.length} 份（${wr.start.slice(5)} 至 ${wr.end.slice(5)}）`
+        : "呢個禮拜冇功課要交";
+    }
+
+    function renderCal(byD, exByD) {
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+      let cells = [];
+      if (mode === "m") {
+        const y = anchor.getFullYear(), m = anchor.getMonth();
+        document.getElementById("periodLbl").textContent = `${y} 年 ${m + 1} 月`;
+        const fd = new Date(y, m, 1).getDay(), dim = new Date(y, m + 1, 0).getDate();
+        for (let i = 0; i < fd; i++) cells.push(null);
+        for (let d = 1; d <= dim; d++) cells.push(new Date(y, m, d));
+      } else {
+        const wr = wkRng(fmt(anchor));
+        document.getElementById("periodLbl").textContent = `週曆（${wr.start.slice(5)} 至 ${wr.end.slice(5)}）`;
+        const sp = parts(wr.start);
+        for (let i = 0; i < 7; i++) cells.push(new Date(sp.y, sp.m - 1, sp.d + i));
+      }
+
+      for (const d of cells) {
+        if (!d) { grid.appendChild(document.createElement("div")); continue; }
+        const k = fmt(d), list = byD.get(k) || [], dEx = exByD.get(k) || [];
+        const pend = list.filter((h) => !done(h)).length;
+        const isH = list.some((h) => hot(h, today));
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `cell ${mode === "w" ? "wk" : ""} ${k === today ? "today" : ""} ${k === selDate ? "sel" : ""} ${isH ? "hot" : ""}`;
+        let bHtml = `<span class="num">${d.getDate()}</span><div class="badges-col">`;
+        if (mode === "w") {
+          for (const ex of dEx.slice(0, 2)) bHtml += `<span class="pill" style="background:var(--exam-bg);color:var(--exam-fg);">考：${esc(ex.title)}</span>`;
+          for (const h of list.slice(0, 2)) bHtml += `<span class="pill" style="background:${colOf(h.subject)};color:#18181b;">${esc(h.title)}</span>`;
+        } else {
+          if (list.length > 0) bHtml += pend > 0 ? `<span class="badge ${isH ? "hot" : ""}">${pend} 功課</span>` : `<span class="badge ok">✓</span>`;
+          if (dEx.length > 0) bHtml += `<span class="badge exam">${dEx.length} 考試</span>`;
+        }
+        bHtml += `</div>`;
+        btn.innerHTML = bHtml;
+        btn.onclick = () => { selDate = k; dIn.value = k; render(); };
+        grid.appendChild(btn);
+      }
+
+      document.getElementById("dayHead").textContent = `${selDate} 安排`;
+      const hwBox = document.getElementById("dayHw");
+      const dayList = byD.get(selDate) || [];
+      if (!dayList.length) {
+        hwBox.innerHTML = `<p class="note">呢日冇功課 🎉</p>`;
+      } else {
+        const ul = document.createElement("ul"); ul.className = "list";
+        dayList.forEach((h) => ul.appendChild(cardEl(h, false)));
+        hwBox.innerHTML = ""; hwBox.appendChild(ul);
+      }
+
+      const exBox = document.getElementById("dayEx");
+      const dayEx = exByD.get(selDate) || [];
+      if (!dayEx.length) {
+        exBox.innerHTML = "";
+      } else {
+        const ul = document.createElement("ul"); ul.className = "list";
+        for (const ex of dayEx) {
+          const li = document.createElement("li"); li.className = "card-item exam";
+          li.innerHTML = `<div class="item-top"><div><p class="item-t">📝 考試：${esc(ex.title)}</p><div class="tags"><span class="tag">${esc(ex.date)}</span></div></div><a href="./notes.html" style="font-size:12px;font-weight:800;color:var(--fg);text-decoration:none;">管理 →</a></div>`;
+          ul.appendChild(li);
+        }
+        exBox.innerHTML = `<h4>當日考試 / 測驗</h4>`; exBox.appendChild(ul);
+      }
+
+      const ntBox = document.getElementById("dayNt");
+      const dayNt = nts.filter((n) => (n.date || today) === selDate);
+      if (!dayNt.length) {
+        ntBox.innerHTML = "";
+      } else {
+        const ul = document.createElement("ul"); ul.className = "list";
+        for (const n of dayNt) {
+          const li = document.createElement("li"); li.className = "card-item note";
+          li.innerHTML = `<div class="item-top"><div><p class="item-t ${n.done ? "done" : ""}">📖 [${esc(n.subject)}] ${esc(n.topic)}</p>${n.detail ? `<p class="note" style="color:var(--fg);">${esc(n.detail)}</p>` : ""}</div><a href="./notes.html" style="font-size:12px;font-weight:800;color:var(--fg);text-decoration:none;">筆記 →</a></div>`;
+          ul.appendChild(li);
+        }
+        ntBox.innerHTML = `<h4>當日溫書筆記</h4>`; ntBox.appendChild(ul);
+      }
+    }
+
+    function renderList() {
+      const sel = document.getElementById("subjSel");
+      const subjs = Array.from(new Set(hws.map((h) => h.subject).filter(Boolean)));
+      sel.innerHTML = `<option value="ALL">全部科目</option>` + subjs.map((s) => `<option value="${esc(s)}" ${subjF === s ? "selected" : ""}>${esc(s)}</option>`).join("");
+      const list = hws.filter((h) => subjF === "ALL" || h.subject === subjF).slice().sort((a, b) => uScore(a, today) - uScore(b, today));
+      const body = document.getElementById("listBody");
+      if (!list.length) { body.innerHTML = `<p class="note">暫時冇符合條件嘅功課</p>`; return; }
+      const ul = document.createElement("ul"); ul.className = "list";
+      list.forEach((h) => ul.appendChild(cardEl(h, true)));
+      body.innerHTML = ""; body.appendChild(ul);
+    }
+
+    function renderUp() {
+      const up = hws.filter((h) => !done(h)).slice().sort((a, b) => uScore(a, today) - uScore(b, today)).slice(0, 6);
+      const box = document.getElementById("upBox");
+      if (!up.length) { box.innerHTML = `<p class="note">暫時冇未完成嘅功課</p>`; return; }
+      const ul = document.createElement("ul"); ul.className = "up-list";
+      for (const h of up) {
+        const isH = hot(h, today);
+        const li = document.createElement("li"); li.className = "up-row";
+        li.innerHTML = `<span class="up-t ${isH ? "hot-txt" : ""}">${esc(h.title)}</span><span class="${isH ? "hot-txt" : "mut-txt"}">${esc(h.due_date.slice(5))}</span>`;
+        ul.appendChild(li);
+      }
+      box.innerHTML = ""; box.appendChild(ul);
+    }
+
+    function render() {
+      hws = load(HW_K); exs = load(EX_K); nts = load(NT_K);
+      renderStats();
+      const byD = new Map(), exByD = new Map();
+      for (const h of hws) { const a = byD.get(h.due_date) || []; a.push(h); byD.set(h.due_date, a); }
+      for (const x of exs) { const a = exByD.get(x.date) || []; a.push(x); exByD.set(x.date, a); }
+      document.getElementById("tabCal").classList.toggle("on", tab === "cal");
+      document.getElementById("tabList").classList.toggle("on", tab === "list");
+      document.getElementById("calBox").style.display = tab === "cal" ? "block" : "none";
+      document.getElementById("listBox").style.display = tab === "list" ? "block" : "none";
+      document.getElementById("mBtn").classList.toggle("on", mode === "m");
+      document.getElementById("wBtn").classList.toggle("on", mode === "w");
+      renderCal(byD, exByD); renderList(); renderUp();
+    }
+
+    document.getElementById("tabCal").onclick = () => { tab = "cal"; render(); };
+    document.getElementById("tabList").onclick = () => { tab = "list"; render(); };
+    document.getElementById("mBtn").onclick = () => { mode = "m"; render(); };
+    document.getElementById("wBtn").onclick = () => { mode = "w"; render(); };
+    document.getElementById("prevBtn").onclick = () => {
+      anchor = mode === "m" ? new Date(anchor.getFullYear(), anchor.getMonth() - 1, 1) : new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() - 7);
+      render();
+    };
+    document.getElementById("nextBtn").onclick = () => {
+      anchor = mode === "m" ? new Date(anchor.getFullYear(), anchor.getMonth() + 1, 1) : new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() + 7);
+      render();
+    };
+    document.getElementById("subjSel").onchange = (e) => { subjF = e.target.value; renderList(); };
+    document.getElementById("addForm").onsubmit = (e) => {
+      e.preventDefault();
+      const tEl = document.getElementById("tIn"), sEl = document.getElementById("sIn"), pEl = document.getElementById("pSel"), tmEl = document.getElementById("tmIn"), stEl = document.getElementById("stSel");
+      const title = tEl.value.trim(), due_date = dIn.value;
+      if (!title || !due_date) return;
+      hws = [...hws, { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, title, subject: sEl.value.trim() || null, priority: pEl.value, due_date, due_time: tmEl.value || "23:59", progress: Number(stEl.value) }];
+      save(HW_K, hws);
+      selDate = due_date; const p = parts(due_date); anchor = new Date(p.y, p.m - 1, p.d);
+      tEl.value = ""; sEl.value = ""; stEl.value = "0"; render();
     };
 
-    const addDays = (iso, n) => {
-      const { y, m, d } = toParts(iso);
-      return ymd(new Date(y, m - 1, d + n));
-    };
-
-    const diffDays = (dueIso, todayIso) => {
-      const a = toParts(dueIso);
-      const b = toParts(todayIso);
-      const utcA = Date.UTC(a.y, a.m - 1, a.d);
-      const utcB = Date.UTC(b.y, b.m - 1, b.d);
-      return Math.round((utcA - utcB) / 86400000);
-    };
-
-    const isDone = (h) => Number(h.progress) >= 100;
-    const isUrgent = (h, today) => !isDone(h) && h.due_date <= addDays(today, 1);
-
-    const weekRange = (today) => {
-      const { y, m, d } = toParts(today);
-      const day = new Date(y, m - 1, d);
-      const sunday = new Date(y, m - 1, d - day.getDay());
-      const saturday = new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + 6);
-      return { start: ymd(sunday), end: ymd(saturday) };
-    };
-
-    const weekStats = (items, today) => {
-      const { start, end } = weekRange(today);
-      const inWeek = items.filter((h) => h.due_date >= start && h.due_date <= end);
-      const done = inWeek.filter(isDone).length;
-      const pct = inWeek.length ? Math.round((done / inWeek.length) * 100) : 0;
-      return { start, end, total: inWeek.length, done, pct };
-    };
-
-    const subjectColor = (subj) => {
-      if (!subj) return "#e5e7eb";
-      let hash = 0;
-      for (let i = 0; i < subj.length; i++) hash = subj.charCodeAt(i) + ((hash << 5) - hash);
-      return SUBJECT_COLORS[Math.abs(hash) % SUBJECT_COLORS.length];
-    };
-
-    const countdownLabel = (h, today) => {
-      if (is
+    render();
+  </script>
+</body>
+</html>
