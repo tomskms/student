@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-HK">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>怪奇寄賣店 — 手機＆電腦 3D 原型</title>
+<title>怪奇七仔便利店 — 香港深夜 3D 原型</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
-    background: #121016;
-    color: #efe9dc;
-    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: #0d1210;
+    color: #f3f7f4;
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans HK", "PingFang HK", "Microsoft JhengHei", sans-serif;
     overflow: hidden;
     touch-action: none;
     user-select: none;
@@ -32,17 +32,17 @@
     z-index: 5;
   }
   .panel {
-    background: rgba(24, 20, 32, 0.84);
-    border: 1px solid rgba(212, 175, 110, 0.35);
+    background: rgba(14, 24, 20, 0.86);
+    border: 1px solid rgba(64, 185, 115, 0.42);
     border-radius: 10px;
     padding: 8px 12px;
     backdrop-filter: blur(6px);
   }
   .stats { font-size: 13px; line-height: 1.5; }
-  .money { color: #f3c65f; font-weight: 700; }
-  .chaos { color: #ff7b7b; font-weight: 700; }
-  .day { color: #9ad1c4; font-weight: 700; }
-  .desktop-help { font-size: 11.5px; line-height: 1.45; max-width: 290px; }
+  .money { color: #ff9f2e; font-weight: 700; }
+  .chaos { color: #ff5c77; font-weight: 700; }
+  .day { color: #4ce08a; font-weight: 700; }
+  .desktop-help { font-size: 11.5px; line-height: 1.45; max-width: 300px; }
   @media (max-width: 768px) {
     .desktop-help { display: none; }
     .stats { font-size: 12px; line-height: 1.4; }
@@ -55,21 +55,21 @@
     height: 10px;
     margin: -5px 0 0 -5px;
     border-radius: 50%;
-    border: 2px solid rgba(255, 244, 214, 0.85);
+    border: 2px solid rgba(255, 255, 255, 0.88);
     pointer-events: none;
     z-index: 5;
   }
   #prompt {
     position: fixed;
-    bottom: 136px;
+    bottom: 138px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(18, 14, 24, 0.9);
-    border: 1px solid rgba(243, 198, 95, 0.5);
+    background: rgba(12, 20, 17, 0.92);
+    border: 1px solid rgba(255, 130, 45, 0.55);
     padding: 6px 12px;
     border-radius: 8px;
     font-size: 12.5px;
-    color: #ffe8a3;
+    color: #ffd39b;
     pointer-events: none;
     max-width: 92vw;
     text-align: center;
@@ -77,15 +77,15 @@
   }
   #toast {
     position: fixed;
-    top: 76px;
+    top: 78px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(58, 26, 38, 0.92);
-    border: 1px solid rgba(255, 130, 130, 0.55);
+    background: rgba(52, 18, 28, 0.92);
+    border: 1px solid rgba(255, 110, 130, 0.55);
     padding: 5px 12px;
     border-radius: 8px;
     font-size: 12px;
-    color: #ffd6d6;
+    color: #ffd6de;
     pointer-events: none;
     max-width: 92vw;
     text-align: center;
@@ -107,7 +107,7 @@
     height: 112px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.08);
-    border: 1.5px solid rgba(243, 198, 95, 0.35);
+    border: 1.5px solid rgba(76, 224, 138, 0.45);
     pointer-events: auto;
   }
   #stick-knob {
@@ -117,24 +117,24 @@
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: rgba(243, 198, 95, 0.65);
-    border: 2px solid #fff3cf;
+    background: rgba(255, 130, 45, 0.78);
+    border: 2px solid #fff0d8;
   }
   #action-pad {
     position: fixed;
     right: 16px;
     bottom: 18px;
     display: grid;
-    grid-template-columns: repeat(2, 64px);
+    grid-template-columns: repeat(2, 66px);
     gap: 8px;
     pointer-events: auto;
   }
   .t-btn {
     height: 46px;
     border-radius: 10px;
-    background: rgba(28, 23, 38, 0.88);
-    border: 1px solid rgba(243, 198, 95, 0.45);
-    color: #fff2cc;
+    background: rgba(16, 28, 23, 0.9);
+    border: 1px solid rgba(76, 224, 138, 0.45);
+    color: #e9fff2;
     font-size: 12px;
     font-weight: 700;
     display: flex;
@@ -144,18 +144,19 @@
     padding: 2px;
   }
   .t-btn:active {
-    background: rgba(243, 198, 95, 0.35);
+    background: rgba(76, 224, 138, 0.35);
     transform: scale(0.96);
   }
   .t-btn.sell {
-    background: rgba(186, 134, 34, 0.88);
-    color: #16111b;
+    background: rgba(235, 108, 28, 0.92);
+    color: #ffffff;
+    border-color: rgba(255, 185, 120, 0.65);
   }
 
   #overlay {
     position: fixed;
     inset: 0;
-    background: rgba(12, 10, 16, 0.88);
+    background: rgba(8, 13, 11, 0.88);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -163,22 +164,22 @@
     padding: 16px;
   }
   .card {
-    max-width: 520px;
+    max-width: 530px;
     width: 100%;
-    background: #1d1826;
-    border: 1px solid rgba(235, 195, 120, 0.45);
+    background: #13211b;
+    border: 1px solid rgba(76, 224, 138, 0.45);
     border-radius: 14px;
     padding: 22px;
     line-height: 1.65;
   }
-  .card h1 { font-size: 20px; color: #f5cc6a; margin-bottom: 8px; }
-  .card p { font-size: 13.5px; color: #e6dfd1; margin-bottom: 8px; }
-  .card ul { margin: 6px 0 14px 18px; font-size: 13px; color: #cfc6b5; }
+  .card h1 { font-size: 20px; color: #ff9f2e; margin-bottom: 8px; }
+  .card p { font-size: 13.5px; color: #e4eee8; margin-bottom: 8px; }
+  .card ul { margin: 6px 0 14px 18px; font-size: 13px; color: #bfd2c7; }
   .card li { margin-bottom: 5px; }
   button.primary-btn {
     width: 100%;
-    background: #dfb04a;
-    color: #18131d;
+    background: #e86a17;
+    color: #ffffff;
     border: none;
     padding: 12px 18px;
     border-radius: 10px;
@@ -186,7 +187,7 @@
     font-weight: 700;
     cursor: pointer;
   }
-  button.primary-btn:hover { background: #f0c45d; }
+  button.primary-btn:hover { background: #ff7c24; }
 </style>
 </head>
 <body>
@@ -194,45 +195,45 @@
 
 <div id="hud">
   <div class="panel stats">
-    <div>天數：<span class="day" id="ui-day">1 / 3</span>　時間：<span id="ui-time">60s</span></div>
-    <div>資金：<span class="money" id="ui-money">$200</span> / 目標 <span class="money">$900</span></div>
-    <div>混亂度：<span class="chaos" id="ui-chaos">0%</span>　燈光：<span id="ui-light">開啟</span></div>
+    <div>更次：<span class="day" id="ui-day">1 / 3</span>　時間：<span id="ui-time">60s</span></div>
+    <div>收銀：<span class="money" id="ui-money">$200</span> / 目標 <span class="money">$900</span></div>
+    <div>混亂度：<span class="chaos" id="ui-chaos">0%</span>　光管：<span id="ui-light">光猛</span>　音效：<span id="ui-sfx">開</span></div>
   </div>
   <div class="panel desktop-help">
-    <div><b>電腦操作</b></div>
-    <div>WASD 移動 / 滑鼠轉視角（或 ← →）</div>
-    <div><b>E</b> 拿/放/上架　<b>F</b> 賣出（近收銀台）</div>
-    <div><b>L</b> 開關燈　<b>N</b> 下一天　<b>R</b> 重開</div>
+    <div><b>電腦操作（已調整行路方位）</b></div>
+    <div>WASD 行路 / 滑鼠轉視角（或 ← →）</div>
+    <div><b>E</b> 拎起／放低／上架　<b>F</b> 嘟碼頭收錢</div>
+    <div><b>L</b> 開關光管　<b>M</b> 靜音/開聲　<b>N</b> 下一更　<b>R</b> 重開</div>
   </div>
 </div>
 
 <div id="crosshair"></div>
-<div id="toast">歡迎來到《怪奇寄賣店》！把邪門物品擺上去賺錢，但別讓店炸了。</div>
-<div id="prompt">點擊開始遊玩</div>
+<div id="toast">歡迎返到香港深夜「七仔」！留意貨架同雪櫃啲邪門嘢，唔好搞到爆煲！</div>
+<div id="prompt">撳「入鋪開工」開始</div>
 
 <div id="touch-ui">
   <div id="stick-zone">
     <div id="stick-knob"></div>
   </div>
   <div id="action-pad">
-    <div class="t-btn" id="btn-interact">拿/放/架</div>
-    <div class="t-btn sell" id="btn-sell">賣出 ($)</div>
-    <div class="t-btn" id="btn-light">開關燈</div>
-    <div class="t-btn" id="btn-next">下一天</div>
+    <div class="t-btn" id="btn-interact">拎/放/架</div>
+    <div class="t-btn sell" id="btn-sell">收錢 ($)</div>
+    <div class="t-btn" id="btn-light">開關光管</div>
+    <div class="t-btn" id="btn-sfx">聲/下一更</div>
   </div>
 </div>
 
 <div id="overlay">
   <div class="card" id="modal-card">
-    <h1>🕯️ 《怪奇寄賣店》3D 原型（手機＆電腦版）</h1>
-    <p>表面上是安靜療癒的古董寄賣店，實際上架上的東西都有點「邪門」。在 <b>3 天</b> 內賺到 <b>$900</b>，同時別讓混亂度達到 <b>100%</b>！</p>
+    <h1>🏪 怪奇七仔便利店（香港 3D 寫實原型）</h1>
+    <p>表面係港式街角 24 小時便利店（綠、紅、橙招牌、冷氣機、貨架、收銀台），但夜深架上同雪櫃啲貨開始唔對勁！喺 <b>3 更</b> 內做到 <b>$900</b> 營業額，同時混亂度唔好到 <b>100%</b>！</p>
     <ul>
-      <li><b>手機操作</b>：左下搖桿移動、右半畫面滑動轉視角、右下按鈕拿放上架或賣出。</li>
-      <li><b>愛亂跑的茶杯（青色）</b>：你沒看它或關燈時會偷偷滑動，掉到地上會加混亂！</li>
-      <li><b>膨脹大頭娃娃（粉色）</b>：放上去會越長越大，撐爆前快賣掉或拿走！</li>
-      <li><b>高價詛咒畫框（紫紅）</b>：售價超高，但會持續拉高混亂度，貪心要有代價。</li>
+      <li><b>行路方向更新</b>：今次鋪面格局同方位轉咗，行路配合鏡頭面向（前／後／左／右），手機左下搖桿、右邊滑動望四周。</li>
+      <li><b>邪門魚蛋燒賣（橙青色）</b>：你唔望住或者熄光管就會偷溜向前滑，跌落地會加混亂！</li>
+      <li><b>膨脹凍檸茶包（粉紅色）</b>：擺上貨架會慢慢脹大，爆之前快啲拎去收銀機嘟咗佢！</li>
+      <li><b>詛咒招財貓擺設（紫紅色）</b>：高價好賣，但會慢慢推高混亂度，貪心要有代價。</li>
     </ul>
-    <button class="primary-btn" id="start-btn">進入店鋪開始遊玩</button>
+    <button class="primary-btn" id="start-btn">入鋪開工（附音效）</button>
   </div>
 </div>
 
@@ -246,6 +247,59 @@ function resize() {
 window.addEventListener("resize", resize);
 resize();
 
+// --- Web Audio Procedural Sound Effects (Zero external audio files needed) ---
+let audioCtx = null;
+let sfxEnabled = true;
+
+function ensureAudio() {
+  if (!sfxEnabled) return null;
+  if (!audioCtx) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextClass) {
+      audioCtx = new AudioContextClass();
+    }
+  }
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function playTone(freq, endFreq, duration, type = "sine", gainVal = 0.08) {
+  const ac = ensureAudio();
+  if (!ac) return;
+  const now = ac.currentTime;
+  const osc = ac.createOscillator();
+  const gain = ac.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  if (endFreq !== null) {
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+  }
+  gain.gain.setValueAtTime(gainVal, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  osc.connect(gain);
+  gain.connect(ac.destination);
+  osc.start(now);
+  osc.stop(now + duration);
+}
+
+const SFX = {
+  pickup: () => { playTone(340, 560, 0.09, "triangle", 0.08); },
+  place: () => { playTone(220, 140, 0.10, "sine", 0.09); },
+  sell: () => {
+    playTone(660, 880, 0.08, "triangle", 0.09);
+    setTimeout(() => playTone(990, 1320, 0.12, "triangle", 0.09), 75);
+  },
+  lightSwitch: (on) => {
+    playTone(on ? 480 : 300, on ? 720 : 180, 0.06, "square", 0.045);
+  },
+  slip: () => { playTone(280, 95, 0.22, "sawtooth", 0.07); },
+  pop: () => { playTone(520, 75, 0.18, "sawtooth", 0.09); },
+  creepy: () => { playTone(115, 72, 0.35, "sawtooth", 0.05); }
+};
+
+// --- Game State ---
 const state = {
   money: 200,
   targetMoney: 900,
@@ -260,36 +314,54 @@ const state = {
   pointerLocked: false,
   toastTimer: 4,
   joyX: 0,
-  joyY: 0
+  joyY: 0,
+  stepAccum: 0,
+  creepyAccum: 0
 };
 
+// Rotated layout: counter on Left-Front (-2.1, 1.1), shelves on Right-Back (+1.9, -2.2), player facing North-East
 const player = {
-  x: 0, y: 1.65, z: 3.4,
-  yaw: 0, pitch: 0,
+  x: 0.4, y: 1.65, z: 3.1,
+  yaw: 0.25, pitch: -0.04,
   held: null
 };
 
+// Realistic-styled multi-part 3D boxes: floor tiles, walls, 7-Eleven green/red/orange accents, shelves, counter, POS register
 const staticBoxes = [
-  { x: 0, y: -0.1, z: 0, sx: 8, sy: 0.2, sz: 8, color: "#2b2533", darkColor: "#18151d" },
-  { x: 0, y: 1.8, z: -3.8, sx: 8, sy: 3.6, sz: 0.2, color: "#382f42", darkColor: "#211b29" },
-  { x: -3.8, y: 1.8, z: 0, sx: 0.2, sy: 3.6, sz: 8, color: "#322b3b", darkColor: "#1d1824" },
-  { x: 3.8, y: 1.8, z: 0, sx: 0.2, sy: 3.6, sz: 8, color: "#322b3b", darkColor: "#1d1824" },
-  { x: 0, y: 1.8, z: 4.2, sx: 8, sy: 3.6, sz: 0.2, color: "#2a2333", darkColor: "#17131d" },
-  { x: -1.8, y: 0.55, z: -2.4, sx: 2.2, sy: 1.1, sz: 0.75, color: "#6c4b32", darkColor: "#3e2a1b" },
-  { x: 1.7, y: 0.5, z: 0.8, sx: 1.5, sy: 1.0, sz: 1.1, color: "#574337", darkColor: "#2f231c" },
-  { x: 1.7, y: 1.12, z: 0.8, sx: 0.55, sy: 0.24, sz: 0.55, color: "#c99b3b", darkColor: "#75581c" }
+  // Floor & Ceiling
+  { x: 0, y: -0.1, z: 0, sx: 8.4, sy: 0.2, sz: 8.4, top: "#d8ddd8", side: "#9ba39e", dark: "#6c736e" },
+  { x: 0, y: 3.4, z: 0, sx: 8.4, sy: 0.2, sz: 8.4, top: "#242c28", side: "#1a211e", dark: "#111614" },
+  // Back wall (z = -4.0) with 7-Eleven signature green & orange band
+  { x: 0, y: 1.65, z: -4.0, sx: 8.4, sy: 3.3, sz: 0.2, top: "#177245", side: "#125c37", dark: "#0c3d25" },
+  { x: 0, y: 2.92, z: -3.88, sx: 8.0, sy: 0.24, sz: 0.06, top: "#f26522", side: "#c94e14", dark: "#8c340b" },
+  { x: 0, y: 2.66, z: -3.88, sx: 8.0, sy: 0.14, sz: 0.06, top: "#d92626", side: "#a61b1b", dark: "#731111" },
+  // Left & Right walls
+  { x: -4.0, y: 1.65, z: 0, sx: 0.2, sy: 3.3, sz: 8.4, top: "#23362d", side: "#192620", dark: "#101815" },
+  { x: 4.0, y: 1.65, z: 0, sx: 0.2, sy: 3.3, sz: 8.4, top: "#23362d", side: "#192620", dark: "#101815" },
+  // Front wall (z = 4.2)
+  { x: 0, y: 1.65, z: 4.2, sx: 8.4, sy: 3.3, sz: 0.2, top: "#1c2622", side: "#141c19", dark: "#0c1210" },
+
+  // Display Gondola Shelves (Right side: x = +1.9, z = -2.2)
+  { x: 1.9, y: 0.55, z: -2.2, sx: 2.3, sy: 1.1, sz: 0.78, top: "#c8ced0", side: "#7e878a", dark: "#535b5e" },
+  { x: 1.9, y: 1.12, z: -2.2, sx: 2.34, sy: 0.06, sz: 0.82, top: "#177245", side: "#125c37", dark: "#0c3d25" },
+
+  // Counter & POS Cash Register (Left side: x = -2.1, z = 1.0)
+  { x: -2.1, y: 0.5, z: 1.0, sx: 1.15, sy: 1.0, sz: 1.75, top: "#e6ebe8", side: "#177245", dark: "#0f4d2e" },
+  { x: -2.1, y: 1.02, z: 1.0, sx: 1.2, sy: 0.06, sz: 1.8, top: "#f26522", side: "#c94e14", dark: "#8c340b" },
+  // POS terminal / scanner block
+  { x: -2.05, y: 1.18, z: 1.25, sx: 0.42, sy: 0.28, sz: 0.42, top: "#ff9f2e", side: "#d92626", dark: "#7d1414" }
 ];
 
 const shelfSlots = [
-  { x: -2.45, y: 1.26, z: -2.4, occupied: null },
-  { x: -1.8,  y: 1.26, z: -2.4, occupied: null },
-  { x: -1.15, y: 1.26, z: -2.4, occupied: null }
+  { x: 1.25, y: 1.15, z: -2.2, occupied: null },
+  { x: 1.9,  y: 1.15, z: -2.2, occupied: null },
+  { x: 2.55, y: 1.15, z: -2.2, occupied: null }
 ];
 
 const ITEM_TYPES = [
-  { kind: "slide", name: "愛亂跑的茶杯", price: 220, color: "#4ecdc4", darkColor: "#23736e", baseScale: 0.24 },
-  { kind: "inflate", name: "膨脹大頭娃娃", price: 280, color: "#ff7597", darkColor: "#96334c", baseScale: 0.26 },
-  { kind: "frame", name: "高價詛咒畫框", price: 420, color: "#b85dff", darkColor: "#5e248c", baseScale: 0.30 }
+  { kind: "slide", name: "邪門魚蛋燒賣", price: 220, top: "#ffd166", side: "#2ec4b6", dark: "#177e75", baseScale: 0.25 },
+  { kind: "inflate", name: "膨脹凍檸茶包", price: 280, top: "#ff85a1", side: "#f72585", dark: "#9e1150", baseScale: 0.26 },
+  { kind: "frame", name: "詛咒招財貓擺設", price: 420, top: "#d084ff", side: "#8a2be2", dark: "#4e1485", baseScale: 0.30 }
 ];
 
 let items = [];
@@ -303,18 +375,19 @@ function setToast(msg, sec = 3.2) {
 function spawnItem() {
   if (items.length >= 5) return;
   const tpl = ITEM_TYPES[Math.floor(Math.random() * ITEM_TYPES.length)];
-  const jitterX = (Math.random() - 0.5) * 0.7;
-  const jitterZ = (Math.random() - 0.5) * 0.5;
+  const jitterX = (Math.random() - 0.5) * 0.45;
+  const jitterZ = (Math.random() - 0.5) * 0.7;
   items.push({
     id: Math.random().toString(36).slice(2, 7),
     kind: tpl.kind,
     name: tpl.name,
     price: tpl.price,
-    color: tpl.color,
-    darkColor: tpl.darkColor,
-    x: 1.2 + jitterX,
-    y: 1.14,
-    z: 0.8 + jitterZ,
+    top: tpl.top,
+    side: tpl.side,
+    dark: tpl.dark,
+    x: -1.85 + jitterX,
+    y: 1.05 + tpl.baseScale * 0.5,
+    z: 0.65 + jitterZ,
     scale: tpl.baseScale,
     baseScale: tpl.baseScale,
     onShelfSlot: null,
@@ -329,15 +402,15 @@ function resetGame() {
   state.dayTimer = 60;
   state.lightOn = true;
   state.gameOver = false;
-  player.x = 0; player.y = 1.65; player.z = 3.2;
-  player.yaw = 0; player.pitch = 0;
+  player.x = 0.4; player.y = 1.65; player.z = 3.1;
+  player.yaw = 0.25; player.pitch = -0.04;
   player.held = null;
   shelfSlots.forEach(s => s.occupied = null);
   items = [];
   spawnItem();
   spawnItem();
   document.getElementById("overlay").style.display = "none";
-  setToast("新的一天開始！快把物品上架或拿去收銀台賣掉。");
+  setToast("新更開始！留意右手邊貨架同左手邊收銀台。");
 }
 
 function endGame(title, reason) {
@@ -347,8 +420,8 @@ function endGame(title, reason) {
   card.innerHTML = `
     <h1>${title}</h1>
     <p>${reason}</p>
-    <p>最終資金：<b>$${state.money}</b> ｜ 最終混亂度：<b>${Math.round(state.chaos)}%</b></p>
-    <button class="primary-btn" onclick="resetGame()">再玩一次</button>
+    <p>最終營業額：<b>$${state.money}</b> ｜ 最終混亂度：<b>${Math.round(state.chaos)}%</b></p>
+    <button class="primary-btn" onclick="resetGame()">再做一更</button>
   `;
   document.getElementById("overlay").style.display = "flex";
 }
@@ -357,25 +430,38 @@ function advanceDay() {
   if (state.gameOver) return;
   if (state.day >= state.maxDays) {
     if (state.money >= state.targetMoney) {
-      endGame("🏆 營業成功！", `你成功在 ${state.maxDays} 天內賺到 $${state.money}，保住了這間怪奇寄賣店！`);
+      endGame("🏆 交更成功！", `你成功喺 ${state.maxDays} 更內做到 $${state.money} 營業額，守住呢間怪奇七仔！`);
     } else {
-      endGame("💸 資金不足", `3 天結束了，但只存到 $${state.money}（目標 $${state.targetMoney}）。`);
+      endGame("💸 數唔掂", `3 更完咗，但只做到 $${state.money}（目標 $${state.targetMoney}）。`);
     }
     return;
   }
   state.day += 1;
   state.dayTimer = 60;
   state.chaos = Math.max(0, state.chaos - 20);
-  setToast(`進入第 ${state.day} 天！混亂度稍微下降了 20%。`);
+  SFX.sell();
+  setToast(`入到第 ${state.day} 更！混亂度回落 20%。`);
 }
 
 function toggleLight() {
   state.lightOn = !state.lightOn;
-  setToast(state.lightOn ? "💡 店燈已開啟" : "🌑 店燈已關閉（暗處怪事更容易發生…）");
+  SFX.lightSwitch(state.lightOn);
+  setToast(state.lightOn ? "💡 光管著返晒" : "🌑 熄咗光管（暗位邪門嘢更容易郁…）");
 }
 
-function getForwardXZ() {
-  return { fx: -Math.sin(player.yaw), fz: -Math.cos(player.yaw) };
+function toggleSfx() {
+  sfxEnabled = !sfxEnabled;
+  if (sfxEnabled) ensureAudio();
+  setToast(sfxEnabled ? "🔊 音效已開啟" : "🔇 音效已靜音");
+}
+
+// Walk vector aligned with current camera yaw so forward/back/left/right feel natural from any angle
+function getWalkBasis() {
+  const fx = -Math.sin(player.yaw);
+  const fz = -Math.cos(player.yaw);
+  const rx = Math.cos(player.yaw);
+  const rz = -Math.sin(player.yaw);
+  return { fx, fz, rx, rz };
 }
 
 function handleInteractE() {
@@ -384,7 +470,7 @@ function handleInteractE() {
       const slot = shelfSlots[i];
       const dx = slot.x - player.x;
       const dz = slot.z - player.z;
-      if (!slot.occupied && Math.hypot(dx, dz) < 2.3) {
+      if (!slot.occupied && Math.hypot(dx, dz) < 2.35) {
         const it = player.held;
         it.x = slot.x;
         it.y = slot.y + it.scale * 0.5;
@@ -392,22 +478,24 @@ function handleInteractE() {
         it.onShelfSlot = i;
         slot.occupied = it;
         player.held = null;
-        setToast(`把「${it.name}」擺上貨架了！`);
+        SFX.place();
+        setToast(`擺咗「${it.name}」上貨架！`);
         return;
       }
     }
-    const { fx, fz } = getForwardXZ();
+    const { fx, fz } = getWalkBasis();
     const it = player.held;
-    it.x = Math.max(-3.2, Math.min(3.2, player.x + fx * 1.1));
-    it.z = Math.max(-3.2, Math.min(3.5, player.z + fz * 1.1));
-    it.y = 0.1 + it.scale * 0.5;
+    it.x = Math.max(-3.4, Math.min(3.4, player.x + fx * 1.1));
+    it.z = Math.max(-3.4, Math.min(3.6, player.z + fz * 1.1));
+    it.y = it.scale * 0.5;
     it.onShelfSlot = null;
     player.held = null;
-    setToast(`放下了「${it.name}」`);
+    SFX.place();
+    setToast(`放低咗「${it.name}」`);
     return;
   }
 
-  let best = null, bestDist = 2.4;
+  let best = null, bestDist = 2.45;
   for (const it of items) {
     const d = Math.hypot(it.x - player.x, it.z - player.z);
     if (d < bestDist) {
@@ -421,31 +509,35 @@ function handleInteractE() {
       best.onShelfSlot = null;
     }
     player.held = best;
-    setToast(`拿起了「${best.name}」（靠近金色收銀台賣出可得 $${best.price}）`);
+    SFX.pickup();
+    setToast(`拎起咗「${best.name}」（行去左邊收銀台按收錢可得 $${best.price}）`);
   }
 }
 
 function handleSellF() {
   if (!player.held) {
-    setToast("手裡沒有拿著物品喔（先拿取物品）");
+    setToast("手頭未拎住貨品（先按拎/放/架）");
     return;
   }
-  const dCash = Math.hypot(1.7 - player.x, 0.8 - player.z);
-  if (dCash < 2.5) {
+  const dCash = Math.hypot(-2.1 - player.x, 1.0 - player.z);
+  if (dCash < 2.55) {
     const it = player.held;
     state.money += it.price;
     items = items.filter(x => x !== it);
     player.held = null;
-    setToast(`💰 成功賣出「${it.name}」，賺進 $${it.price}！`);
+    SFX.sell();
+    setToast(`🧾 嘟咗「${it.name}」，收錢 $${it.price}！`);
     if (state.money >= state.targetMoney) {
       advanceDay();
     }
   } else {
-    setToast("走近金色收銀台再按賣出！");
+    setToast("行埋左邊收銀台先好收錢！");
   }
 }
 
+// Start button
 document.getElementById("start-btn").addEventListener("click", () => {
+  ensureAudio();
   if (!state.started) {
     state.started = true;
     resetGame();
@@ -464,7 +556,7 @@ document.addEventListener("pointerlockchange", () => {
 window.addEventListener("mousemove", (e) => {
   if (!state.pointerLocked || state.gameOver) return;
   player.yaw -= e.movementX * 0.0024;
-  player.pitch = Math.max(-1.3, Math.min(1.3, player.pitch - e.movementY * 0.0024));
+  player.pitch = Math.max(-1.25, Math.min(1.25, player.pitch - e.movementY * 0.0024));
 });
 
 window.addEventListener("keydown", (e) => {
@@ -472,6 +564,7 @@ window.addEventListener("keydown", (e) => {
   state.keys[k] = true;
   if (state.gameOver || !state.started) return;
   if (k === "l") toggleLight();
+  else if (k === "m") toggleSfx();
   else if (k === "n") advanceDay();
   else if (k === "r") resetGame();
   else if (k === "e") handleInteractE();
@@ -482,12 +575,14 @@ window.addEventListener("keyup", (e) => {
   state.keys[e.key.toLowerCase()] = false;
 });
 
+// Touch Joystick
 const stickZone = document.getElementById("stick-zone");
 const stickKnob = document.getElementById("stick-knob");
 let stickTouchId = null;
 const maxRadius = 34;
 
 stickZone.addEventListener("touchstart", (e) => {
+  ensureAudio();
   const t = e.changedTouches[0];
   stickTouchId = t.identifier;
   updateStick(t.clientX, t.clientY);
@@ -527,6 +622,7 @@ function updateStick(cx, cy) {
   state.joyY = dy / maxRadius;
 }
 
+// Touch Look Drag
 let lookTouchId = null;
 let lastLookX = 0, lastLookY = 0;
 
@@ -561,6 +657,7 @@ canvas.addEventListener("touchend", (e) => {
   }
 });
 
+// Action pad buttons
 document.getElementById("btn-interact").addEventListener("click", () => {
   if (state.started && !state.gameOver) handleInteractE();
 });
@@ -570,13 +667,19 @@ document.getElementById("btn-sell").addEventListener("click", () => {
 document.getElementById("btn-light").addEventListener("click", () => {
   if (state.started && !state.gameOver) toggleLight();
 });
-document.getElementById("btn-next").addEventListener("click", () => {
-  if (state.started && !state.gameOver) advanceDay();
+document.getElementById("btn-sfx").addEventListener("click", () => {
+  if (!state.started || state.gameOver) return;
+  if (state.dayTimer < 45) {
+    advanceDay();
+  } else {
+    toggleSfx();
+  }
 });
 
-function projectPoint(px, py, pz) {
+// 3D Projection with subtle camera bob
+function projectPoint(px, py, pz, bobOffsetY = 0) {
   const dx = px - player.x;
-  const dy = py - player.y;
+  const dy = py - (player.y + bobOffsetY);
   const dz = pz - player.z;
 
   const cosY = Math.cos(-player.yaw);
@@ -590,7 +693,7 @@ function projectPoint(px, py, pz) {
   rz = dy * sinP + rz * cosP;
 
   if (rz <= 0.12) return null;
-  const fov = Math.min(canvas.width, canvas.height) * 0.72;
+  const fov = Math.min(canvas.width, canvas.height) * 0.74;
   return {
     x: canvas.width * 0.5 + (rx / rz) * fov,
     y: canvas.height * 0.5 - (ry / rz) * fov,
@@ -598,7 +701,7 @@ function projectPoint(px, py, pz) {
   };
 }
 
-function drawBox3D(x, y, z, sx, sy, sz, fillMain, fillDark) {
+function drawBox3D(x, y, z, sx, sy, sz, fillTop, fillSide, fillDark, bobOffsetY = 0) {
   const hx = sx * 0.5, hy = sy * 0.5, hz = sz * 0.5;
   const corners = [
     [x - hx, y - hy, z - hz], [x + hx, y - hy, z - hz],
@@ -606,16 +709,16 @@ function drawBox3D(x, y, z, sx, sy, sz, fillMain, fillDark) {
     [x - hx, y - hy, z + hz], [x + hx, y - hy, z + hz],
     [x + hx, y + hy, z + hz], [x - hx, y + hy, z + hz]
   ];
-  const proj = corners.map(c => projectPoint(c[0], c[1], c[2]));
+  const proj = corners.map(c => projectPoint(c[0], c[1], c[2], bobOffsetY));
   if (proj.some(p => !p)) return;
 
   const faces = [
+    { idx: [3, 2, 6, 7], shade: fillTop },
+    { idx: [0, 1, 5, 4], shade: fillDark },
+    { idx: [4, 5, 6, 7], shade: fillSide },
     { idx: [0, 1, 2, 3], shade: fillDark },
-    { idx: [4, 5, 6, 7], shade: fillMain },
-    { idx: [0, 4, 7, 3], shade: fillDark },
-    { idx: [1, 5, 6, 2], shade: fillMain },
-    { idx: [3, 2, 6, 7], shade: fillMain },
-    { idx: [0, 1, 5, 4], shade: fillDark }
+    { idx: [0, 4, 7, 3], shade: fillSide },
+    { idx: [1, 5, 6, 2], shade: fillDark }
   ];
 
   faces.sort((a, b) => {
@@ -624,10 +727,13 @@ function drawBox3D(x, y, z, sx, sy, sz, fillMain, fillDark) {
     return zb - za;
   });
 
-  const lightMult = state.lightOn ? 1.0 : 0.42;
+  // Realistic distance attenuation + fluorescent tube vs dark eerie mood
+  const lightMult = state.lightOn ? 0.96 : 0.36;
   ctx.save();
   ctx.globalAlpha = lightMult;
   for (const f of faces) {
+    const avgZ = f.idx.reduce((s, i) => s + proj[i].z, 0) / 4;
+    const fogFactor = Math.max(0.45, Math.min(1.0, 1.15 - avgZ * 0.065));
     ctx.beginPath();
     f.idx.forEach((ci, k) => {
       const pt = proj[ci];
@@ -636,8 +742,9 @@ function drawBox3D(x, y, z, sx, sy, sz, fillMain, fillDark) {
     });
     ctx.closePath();
     ctx.fillStyle = f.shade;
+    ctx.globalAlpha = lightMult * fogFactor;
     ctx.fill();
-    ctx.strokeStyle = "rgba(10, 8, 14, 0.35)";
+    ctx.strokeStyle = "rgba(8, 12, 10, 0.28)";
     ctx.lineWidth = 1;
     ctx.stroke();
   }
@@ -650,9 +757,7 @@ function update(dt) {
   if (state.keys["arrowleft"]) player.yaw += 2.0 * dt;
   if (state.keys["arrowright"]) player.yaw -= 2.0 * dt;
 
-  const { fx, fz } = getForwardXZ();
-  const rx = Math.cos(player.yaw);
-  const rz = -Math.sin(player.yaw);
+  const { fx, fz, rx, rz } = getWalkBasis();
 
   let forwardInput = -state.joyY;
   let rightInput = state.joyX;
@@ -666,9 +771,18 @@ function update(dt) {
   const len = Math.hypot(mx, mz);
   if (len > 0.05) {
     const clamped = Math.min(1, len);
-    const speed = 3.8 * clamped;
-    player.x = Math.max(-3.3, Math.min(3.3, player.x + (mx / len) * speed * dt));
-    player.z = Math.max(-3.3, Math.min(3.7, player.z + (mz / len) * speed * dt));
+    const speed = 3.85 * clamped;
+    player.x = Math.max(-3.4, Math.min(3.4, player.x + (mx / len) * speed * dt));
+    player.z = Math.max(-3.4, Math.min(3.6, player.z + (mz / len) * speed * dt));
+
+    // Footstep sound & gentle bob
+    state.stepAccum += clamped * dt * 8.5;
+    if (state.stepAccum >= 1) {
+      state.stepAccum = 0;
+      playTone(135, 85, 0.055, "sine", 0.032);
+    }
+  } else {
+    state.stepAccum = 0;
   }
 
   state.dayTimer -= dt;
@@ -691,41 +805,48 @@ function update(dt) {
   }
 
   if (player.held) {
-    const { fx: vfx, fz: vfz } = getForwardXZ();
-    player.held.x = player.x + vfx * 0.75;
-    player.held.y = player.y - 0.25;
-    player.held.z = player.z + vfz * 0.75;
+    player.held.x = player.x + fx * 0.72;
+    player.held.y = player.y - 0.24;
+    player.held.z = player.z + fz * 0.72;
   }
 
-  const { fx: pfx, fz: pfz } = getForwardXZ();
+  // Ambient eerie hum when chaos is high or light is off
+  state.creepyAccum += dt * (state.lightOn ? 0.35 : 0.9);
+  if (state.creepyAccum >= 4.2 && (state.chaos > 25 || !state.lightOn)) {
+    state.creepyAccum = 0;
+    SFX.creepy();
+  }
+
   for (const it of [...items]) {
     if (it === player.held) continue;
     const toItemX = it.x - player.x;
     const toItemZ = it.z - player.z;
     const dist = Math.hypot(toItemX, toItemZ) || 1;
-    const dot = (pfx * (toItemX / dist)) + (pfz * (toItemZ / dist));
+    const dot = (fx * (toItemX / dist)) + (fz * (toItemZ / dist));
     const playerLooking = dot > 0.55;
 
     if (it.kind === "slide" && it.onShelfSlot !== null) {
       if (!playerLooking || !state.lightOn) {
         it.x += it.slideDir * 0.45 * dt;
-        if (Math.abs(it.x + 1.8) > 1.05) {
+        if (Math.abs(it.x - 1.9) > 1.05) {
           shelfSlots[it.onShelfSlot].occupied = null;
           it.onShelfSlot = null;
-          it.y = 0.2;
+          it.y = it.scale * 0.5;
           it.slideDir *= -1;
           state.chaos = Math.min(100, state.chaos + 14);
-          setToast(`💥「${it.name}」偷溜滑落了！混亂度 +14%`);
+          SFX.slip();
+          setToast(`💥「${it.name}」偷溜跌落地！混亂度 +14%`);
         }
       }
     } else if (it.kind === "inflate" && it.onShelfSlot !== null) {
       it.scale += 0.045 * dt;
-      it.y = 1.26 + it.scale * 0.5;
+      it.y = 1.15 + it.scale * 0.5;
       if (it.scale >= 0.58) {
         it.scale = it.baseScale;
-        it.y = 1.26 + it.scale * 0.5;
+        it.y = 1.15 + it.scale * 0.5;
         state.chaos = Math.min(100, state.chaos + 18);
-        setToast(`🎈「${it.name}」膨脹爆開嚇了一跳！混亂度 +18%`);
+        SFX.pop();
+        setToast(`🎈「${it.name}」膨脹爆開！混亂度 +18%`);
       }
     } else if (it.kind === "frame" && it.onShelfSlot !== null) {
       state.chaos = Math.min(100, state.chaos + 3.2 * dt);
@@ -733,22 +854,28 @@ function update(dt) {
   }
 
   if (state.chaos >= 100) {
-    endGame("🌪️ 店鋪徹底失控！", "邪門物品集體造反，混亂度衝上 100%，寄賣店被迫停業。");
+    SFX.pop();
+    endGame("🌪️ 七仔爆煲失控！", "架上邪門貨品集體造反，混亂度上到 100%，被迫落閘。");
   }
 
   document.getElementById("ui-day").textContent = `${state.day} / ${state.maxDays}`;
   document.getElementById("ui-time").textContent = `${Math.max(0, Math.ceil(state.dayTimer))}s`;
   document.getElementById("ui-money").textContent = `$${state.money}`;
   document.getElementById("ui-chaos").textContent = `${Math.round(state.chaos)}%`;
-  document.getElementById("ui-light").textContent = state.lightOn ? "開啟" : "關閉";
+  document.getElementById("ui-light").textContent = state.lightOn ? "光猛" : "熄燈";
+  document.getElementById("ui-sfx").textContent = sfxEnabled ? "開" : "關";
 }
 
 function render() {
-  ctx.fillStyle = state.lightOn ? "#181421" : "#07060a";
+  // Subtle fluorescent flicker when chaos > 65
+  const flicker = state.lightOn && state.chaos > 65 && Math.sin(performance.now() * 0.035) > 0.88;
+  ctx.fillStyle = (state.lightOn && !flicker) ? "#16241d" : "#070b09";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+  const bobOffsetY = Math.sin(state.stepAccum * Math.PI * 2) * 0.025;
+
   for (const b of staticBoxes) {
-    drawBox3D(b.x, b.y, b.z, b.sx, b.sy, b.sz, b.color, b.darkColor);
+    drawBox3D(b.x, b.y, b.z, b.sx, b.sy, b.sz, b.top, b.side, b.dark, bobOffsetY);
   }
 
   const sortedItems = [...items].sort((a, b) => {
@@ -758,32 +885,42 @@ function render() {
   });
 
   for (const it of sortedItems) {
-    drawBox3D(it.x, it.y, it.z, it.scale, it.scale, it.scale, it.color, it.darkColor);
+    drawBox3D(it.x, it.y, it.z, it.scale, it.scale, it.scale, it.top, it.side, it.dark, bobOffsetY);
   }
+
+  // Subtle vignette for realism & tension
+  const grad = ctx.createRadialGradient(
+    canvas.width * 0.5, canvas.height * 0.5, Math.min(canvas.width, canvas.height) * 0.25,
+    canvas.width * 0.5, canvas.height * 0.5, Math.max(canvas.width, canvas.height) * 0.72
+  );
+  grad.addColorStop(0, "rgba(0,0,0,0)");
+  grad.addColorStop(1, state.lightOn ? "rgba(6,10,8,0.42)" : "rgba(4,5,6,0.72)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   const promptEl = document.getElementById("prompt");
   if (!state.started) {
-    promptEl.textContent = "請先點擊「進入店鋪開始遊玩」";
+    promptEl.textContent = "撳「入鋪開工」開始";
     return;
   }
   if (player.held) {
-    const dCash = Math.hypot(1.7 - player.x, 0.8 - player.z);
-    if (dCash < 2.5) {
-      promptEl.textContent = `可按「賣出 ($)」賣掉「${player.held.name}」（+$${player.held.price}）`;
+    const dCash = Math.hypot(-2.1 - player.x, 1.0 - player.z);
+    if (dCash < 2.55) {
+      promptEl.textContent = `撳「收錢 ($)」嘟走「${player.held.name}」（+$${player.held.price}）`;
     } else {
-      promptEl.textContent = `手持：${player.held.name} ｜ 靠近貨架按「拿/放/架」擺上，或走近金色收銀台賣出`;
+      promptEl.textContent = `拎住：${player.held.name} ｜ 行去右邊貨架擺上，或去左邊收銀台收錢`;
     }
   } else {
     let near = null;
     for (const it of items) {
-      if (Math.hypot(it.x - player.x, it.z - player.z) < 2.4) {
+      if (Math.hypot(it.x - player.x, it.z - player.z) < 2.45) {
         near = it;
         break;
       }
     }
     promptEl.textContent = near
-      ? `按「拿/放/架」拿起「${near.name}」（售價 $${near.price}）`
-      : `左搖桿移動、滑動畫面轉視角 ｜ 靠近物品即可拿取`;
+      ? `撳「拎/放/架」拎起「${near.name}」（售價 $${near.price}）`
+      : `行路方向已按視角調整 ｜ 埋去貨品撳「拎/放/架」`;
   }
 }
 
