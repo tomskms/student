@@ -16,6 +16,8 @@
       --primary-fg: #ffffff;
       --accent: #f9ede4;
       --highlight: #fde68a;
+      --exam-bg: #e0e7ff;
+      --exam-fg: #1e3a8a;
       --danger: #dc2626;
       --danger-bg: #fef2f2;
       --ok: #15803d;
@@ -44,9 +46,36 @@
       margin-bottom: 22px;
       display: flex;
       flex-wrap: wrap;
-      align-items: flex-end;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-page-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      background: var(--primary);
+      color: var(--primary-fg);
+      border: 2px solid var(--fg);
+      border-radius: var(--radius-md);
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-page-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
     }
 
     .eyebrow {
@@ -207,7 +236,7 @@
     }
 
     .day-cell {
-      min-height: 58px;
+      min-height: 62px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -233,6 +262,14 @@
     }
     .day-cell.urgent-day:not(.selected) .day-num { color: var(--danger); }
 
+    .day-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      width: 100%;
+    }
+
     .day-badge {
       font-size: 10px;
       font-weight: 800;
@@ -243,6 +280,7 @@
       line-height: 1.3;
     }
 
+    .day-badge.exam { background: var(--exam-bg); color: var(--exam-fg); }
     .day-badge.urgent { background: var(--danger); color: #fff; }
     .day-badge.done { background: var(--ok-bg); color: var(--ok); }
     .day-cell.selected .day-badge:not(.urgent):not(.done) {
@@ -271,6 +309,12 @@
 
     .section-divider h3 { margin: 0 0 12px; font-size: 16px; font-weight: 800; }
 
+    .sub-block-title {
+      margin: 14px 0 8px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
     .hw-list {
       list-style: none;
       margin: 0;
@@ -288,6 +332,16 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+
+    .hw-card.exam-card {
+      background: var(--exam-bg);
+      border-color: #93c5fd;
+    }
+
+    .hw-card.note-card {
+      background: var(--accent);
+      border-color: var(--border);
     }
 
     .hw-card.urgent {
@@ -396,12 +450,14 @@
 
     .field-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 10px;
     }
 
     .field-input, .field-select {
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
       padding: 8px 10px;
       border-radius: var(--radius-md);
       border: 2px solid var(--border);
@@ -471,9 +527,12 @@
         <p class="eyebrow">Homework Planner Pro</p>
         <h1>功課日曆</h1>
       </div>
-      <div class="seg-group" role="group" aria-label="檢視模式">
-        <button type="button" class="seg-btn active" id="viewCalendarBtn">月曆 / 週曆</button>
-        <button type="button" class="seg-btn" id="viewListBtn">緊急清單</button>
+      <div class="header-actions">
+        <div class="seg-group" role="group" aria-label="檢視模式">
+          <button type="button" class="seg-btn active" id="viewCalendarBtn">月曆 / 週曆</button>
+          <button type="button" class="seg-btn" id="viewListBtn">緊急清單</button>
+        </div>
+        <a href="./notes.html" class="nav-page-btn">考試與筆記 →</a>
       </div>
     </header>
 
@@ -524,6 +583,8 @@
           <div class="section-divider">
             <h3 id="selectedDateHeading"></h3>
             <div id="dayHomeworkContainer"></div>
+            <div id="dayExamsContainer"></div>
+            <div id="dayNotesContainer"></div>
           </div>
         </div>
 
@@ -591,6 +652,8 @@
 
   <script>
     const STORAGE_KEY = "homework_calendar_pro_v1";
+    const EXAMS_KEY = "homework_planner_exams_v1";
+    const NOTES_KEY = "homework_planner_notes_v1";
     const SUBJECT_COLORS = ["#fde68a", "#bfdbfe", "#fbcfe8", "#bbf7d0", "#ddd6fe", "#fed7aa"];
 
     const pad = (n) => String(n).padStart(2, "0");
@@ -641,363 +704,4 @@
     };
 
     const countdownLabel = (h, today) => {
-      if (isDone(h)) return { text: "已提交 ✓", cls: "done" };
-      const diff = diffDays(h.due_date, today);
-      if (diff < 0) return { text: `已過期 ${Math.abs(diff)} 日`, cls: "urgent" };
-      if (diff === 0) return { text: "今日到期！", cls: "urgent" };
-      if (diff === 1) return { text: "仲有 1 日到期！", cls: "urgent" };
-      return { text: `仲有 ${diff} 日到期`, cls: "" };
-    };
-
-    const priorityRank = (p) => (p === "高" ? 0 : p === "中" ? 1 : 2);
-
-    const urgencyScore = (h, today) => {
-      if (isDone(h)) return 999999;
-      const d = diffDays(h.due_date, today);
-      return d * 10 + priorityRank(h.priority || "中");
-    };
-
-    const escapeHtml = (str) =>
-      String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-
-    const loadItems = () => {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
-      } catch {
-        return [];
-      }
-    };
-
-    const saveItems = (items) => localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-
-    const today = ymd(new Date());
-    let items = loadItems();
-    let mainTab = "calendar"; // "calendar" | "list"
-    let calMode = "month";   // "month" | "week"
-    let anchorDate = (() => {
-      const now = new Date();
-      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    })();
-    let selectedDate = today;
-    let selectedSubject = "ALL";
-
-    const dueDateInput = document.getElementById("hwDueDate");
-    dueDateInput.value = selectedDate;
-
-    const updateProgress = (itemsArr) => {
-      const total = itemsArr.length;
-      const done = itemsArr.filter(isDone).length;
-      const pct = total ? Math.round((done / total) * 100) : 0;
-      document.getElementById("overallPct").textContent = `${pct}%`;
-      document.getElementById("overallBarFill").style.width = `${pct}%`;
-      document.getElementById("overallBarTrack").setAttribute("aria-valuenow", String(pct));
-      document.getElementById("overallSummary").textContent = `已完成 ${done} / ${total} 份功課`;
-
-      const wk = weekStats(itemsArr, today);
-      document.getElementById("weekPct").textContent = `${wk.pct}%`;
-      document.getElementById("weekBarFill").style.width = `${wk.pct}%`;
-      document.getElementById("weekBarTrack").setAttribute("aria-valuenow", String(wk.pct));
-      document.getElementById("weekSummary").textContent = wk.total
-        ? `已完成 ${wk.done} / ${wk.total} 份（${wk.start.slice(5)} 至 ${wk.end.slice(5)}）`
-        : "呢個禮拜冇功課要交";
-    };
-
-    const createCardElement = (h, showDatePrefix = false) => {
-      const done = isDone(h);
-      const hot = isUrgent(h, today);
-      const cd = countdownLabel(h, today);
-      const li = document.createElement("li");
-      li.className = `hw-card ${hot ? "urgent" : done ? "done-card" : ""}`;
-
-      const subjLabel = h.subject ? h.subject : "一般";
-      const prioLabel = h.priority || "中";
-      const timeText = h.due_time ? ` ${h.due_time}` : "";
-      const dateText = showDatePrefix ? `${h.due_date}${timeText}` : (h.due_time ? `截止 ${h.due_time}` : "");
-
-      li.innerHTML = `
-        <div class="hw-top">
-          <div>
-            <p class="hw-title ${done ? "done" : hot ? "urgent" : ""}">${escapeHtml(h.title)}</p>
-            <div class="badges">
-              <span class="tag" style="background:${subjectColor(h.subject)}">${escapeHtml(subjLabel)}</span>
-              <span class="tag" style="background:var(--card)">難度：${escapeHtml(prioLabel)}</span>
-              <span class="countdown-tag ${cd.cls}">${escapeHtml(cd.text)}</span>
-              ${dateText ? `<span class="muted-date" style="font-size:12px;">${escapeHtml(dateText)}</span>` : ""}
-            </div>
-          </div>
-          <button type="button" class="del-btn">刪除</button>
-        </div>
-        <div class="hw-bottom">
-          <label style="font-size:12px; font-weight:700;">
-            進度：
-            <select class="stage-select" aria-label="更改 ${escapeHtml(h.title)} 進度">
-              <option value="0" ${Number(h.progress) === 0 ? "selected" : ""}>未開始 (0%)</option>
-              <option value="50" ${Number(h.progress) === 50 ? "selected" : ""}>做緊 (50%)</option>
-              <option value="100" ${Number(h.progress) >= 100 ? "selected" : ""}>已提交 (100%)</option>
-            </select>
-          </label>
-        </div>
-      `;
-
-      li.querySelector(".stage-select").addEventListener("change", (e) => {
-        const nextVal = Number(e.target.value);
-        items = items.map((x) => (x.id === h.id ? { ...x, progress: nextVal } : x));
-        saveItems(items);
-        render();
-      });
-
-      li.querySelector(".del-btn").addEventListener("click", () => {
-        items = items.filter((x) => x.id !== h.id);
-        saveItems(items);
-        render();
-      });
-
-      return li;
-    };
-
-    const renderCalendar = (byDate) => {
-      const grid = document.getElementById("calendarGrid");
-      grid.innerHTML = "";
-
-      let cells = [];
-      if (calMode === "month") {
-        const y = anchorDate.getFullYear();
-        const m = anchorDate.getMonth();
-        document.getElementById("periodLabel").textContent = `${y} 年 ${m + 1} 月`;
-        const firstDay = new Date(y, m, 1).getDay();
-        const daysInMonth = new Date(y, m + 1, 0).getDate();
-        for (let i = 0; i < firstDay; i++) cells.push(null);
-        for (let d = 1; d <= daysInMonth; d++) cells.push(new Date(y, m, d));
-      } else {
-        const wk = weekRange(ymd(anchorDate));
-        document.getElementById("periodLabel").textContent = `週曆（${wk.start.slice(5)} 至 ${wk.end.slice(5)}）`;
-        const startParts = toParts(wk.start);
-        for (let i = 0; i < 7; i++) {
-          cells.push(new Date(startParts.y, startParts.m - 1, startParts.d + i));
-        }
-      }
-
-      for (const d of cells) {
-        if (!d) {
-          grid.appendChild(document.createElement("div"));
-          continue;
-        }
-        const key = ymd(d);
-        const list = byDate.get(key) || [];
-        const pending = list.filter((h) => !isDone(h)).length;
-        const hot = list.some((h) => isUrgent(h, today));
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "day-cell" + (calMode === "week" ? " week-mode" : "");
-        if (key === today) btn.classList.add("today");
-        if (key === selectedDate) btn.classList.add("selected");
-        if (hot) btn.classList.add("urgent-day");
-
-        let inner = `<span class="day-num">${d.getDate()}</span>`;
-        if (calMode === "week" && list.length > 0) {
-          inner += list
-            .slice(0, 3)
-            .map(
-              (h) =>
-                `<span class="mini-pill" style="background:${subjectColor(h.subject)}; color:#18181b;">${escapeHtml(
-                  h.title
-                )}</span>`
-            )
-            .join("");
-        } else if (list.length > 0) {
-          if (pending > 0) {
-            inner += `<span class="day-badge ${hot ? "urgent" : ""}">${pending} 份</span>`;
-          } else {
-            inner += `<span class="day-badge done">✓</span>`;
-          }
-        }
-
-        btn.innerHTML = inner;
-        btn.addEventListener("click", () => {
-          selectedDate = key;
-          dueDateInput.value = key;
-          render();
-        });
-        grid.appendChild(btn);
-      }
-
-      document.getElementById("selectedDateHeading").textContent = `${selectedDate} 截止`;
-      const dayContainer = document.getElementById("dayHomeworkContainer");
-      const dayList = byDate.get(selectedDate) || [];
-
-      if (dayList.length === 0) {
-        dayContainer.innerHTML = `<p class="sub-note">呢日冇功課 🎉</p>`;
-      } else {
-        const ul = document.createElement("ul");
-        ul.className = "hw-list";
-        dayList.forEach((h) => ul.appendChild(createCardElement(h, false)));
-        dayContainer.innerHTML = "";
-        dayContainer.appendChild(ul);
-      }
-    };
-
-    const renderListMode = () => {
-      const filterEl = document.getElementById("subjectFilter");
-      const subjects = Array.from(new Set(items.map((h) => h.subject).filter(Boolean)));
-      filterEl.innerHTML = `<option value="ALL">全部科目</option>` + subjects
-        .map((s) => `<option value="${escapeHtml(s)}" ${selectedSubject === s ? "selected" : ""}>${escapeHtml(s)}</option>`)
-        .join("");
-
-      const filtered = items
-        .filter((h) => selectedSubject === "ALL" || h.subject === selectedSubject)
-        .slice()
-        .sort((a, b) => urgencyScore(a, today) - urgencyScore(b, today));
-
-      const container = document.getElementById("urgentListContainer");
-      if (filtered.length === 0) {
-        container.innerHTML = `<p class="sub-note">暫時冇符合條件嘅功課</p>`;
-        return;
-      }
-      const ul = document.createElement("ul");
-      ul.className = "hw-list";
-      filtered.forEach((h) => ul.appendChild(createCardElement(h, true)));
-      container.innerHTML = "";
-      container.appendChild(ul);
-    };
-
-    const renderUpcoming = () => {
-      const container = document.getElementById("upcomingContainer");
-      const upcoming = items
-        .filter((h) => !isDone(h))
-        .slice()
-        .sort((a, b) => urgencyScore(a, today) - urgencyScore(b, today))
-        .slice(0, 6);
-
-      if (upcoming.length === 0) {
-        container.innerHTML = `<p class="sub-note">暫時冇未完成嘅功課</p>`;
-        return;
-      }
-      const ul = document.createElement("ul");
-      ul.className = "upcoming-list";
-      for (const h of upcoming) {
-        const hot = isUrgent(h, today);
-        const li = document.createElement("li");
-        li.className = "upcoming-row";
-        li.innerHTML = `
-          <span class="upcoming-title ${hot ? "urgent-text" : ""}">${escapeHtml(h.title)}</span>
-          <span class="${hot ? "urgent-text" : "muted-date"}">${escapeHtml(h.due_date.slice(5))}</span>
-        `;
-        ul.appendChild(li);
-      }
-      container.innerHTML = "";
-      container.appendChild(ul);
-    };
-
-    const render = () => {
-      updateProgress(items);
-
-      const byDate = new Map();
-      for (const h of items) {
-        const arr = byDate.get(h.due_date) || [];
-        arr.push(h);
-        byDate.set(h.due_date, arr);
-      }
-
-      document.getElementById("viewCalendarBtn").classList.toggle("active", mainTab === "calendar");
-      document.getElementById("viewListBtn").classList.toggle("active", mainTab === "list");
-      document.getElementById("calendarSection").style.display = mainTab === "calendar" ? "block" : "none";
-      document.getElementById("listSection").style.display = mainTab === "list" ? "block" : "none";
-
-      document.getElementById("modeMonthBtn").classList.toggle("active", calMode === "month");
-      document.getElementById("modeWeekBtn").classList.toggle("active", calMode === "week");
-
-      renderCalendar(byDate);
-      renderListMode();
-      renderUpcoming();
-    };
-
-    document.getElementById("viewCalendarBtn").addEventListener("click", () => {
-      mainTab = "calendar";
-      render();
-    });
-
-    document.getElementById("viewListBtn").addEventListener("click", () => {
-      mainTab = "list";
-      render();
-    });
-
-    document.getElementById("modeMonthBtn").addEventListener("click", () => {
-      calMode = "month";
-      render();
-    });
-
-    document.getElementById("modeWeekBtn").addEventListener("click", () => {
-      calMode = "week";
-      render();
-    });
-
-    document.getElementById("prevBtn").addEventListener("click", () => {
-      if (calMode === "month") {
-        anchorDate = new Date(anchorDate.getFullYear(), anchorDate.getMonth() - 1, 1);
-      } else {
-        anchorDate = new Date(anchorDate.getFullYear(), anchorDate.getMonth(), anchorDate.getDate() - 7);
-      }
-      render();
-    });
-
-    document.getElementById("nextBtn").addEventListener("click", () => {
-      if (calMode === "month") {
-        anchorDate = new Date(anchorDate.getFullYear(), anchorDate.getMonth() + 1, 1);
-      } else {
-        anchorDate = new Date(anchorDate.getFullYear(), anchorDate.getMonth(), anchorDate.getDate() + 7);
-      }
-      render();
-    });
-
-    document.getElementById("subjectFilter").addEventListener("change", (e) => {
-      selectedSubject = e.target.value;
-      renderListMode();
-    });
-
-    document.getElementById("addHomeworkForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const titleEl = document.getElementById("hwTitle");
-      const subjectEl = document.getElementById("hwSubject");
-      const priorityEl = document.getElementById("hwPriority");
-      const dueTimeEl = document.getElementById("hwDueTime");
-      const stageEl = document.getElementById("hwStage");
-
-      const title = titleEl.value.trim();
-      const subject = subjectEl.value.trim() || null;
-      const due_date = dueDateInput.value;
-      if (!title || !due_date) return;
-
-      const newItem = {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        title,
-        subject,
-        priority: priorityEl.value,
-        due_date,
-        due_time: dueTimeEl.value || "23:59",
-        progress: Number(stageEl.value),
-      };
-
-      items = [...items, newItem];
-      saveItems(items);
-
-      selectedDate = due_date;
-      const p = toParts(due_date);
-      anchorDate = new Date(p.y, p.m - 1, p.d);
-
-      titleEl.value = "";
-      subjectEl.value = "";
-      stageEl.value = "0";
-      render();
-    });
-
-    render();
-  </script>
-</body>
-</html>
+      if (is
