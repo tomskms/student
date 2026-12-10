@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>考試倒數與溫書筆記 | Homework Planner</title>
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --card: #fffdf9;
+      --fg: #18181b;
+      --muted: #efe9dc;
+      --muted-fg: #6b665c;
+      --border: #d8d0c0;
+      --primary: #ea580c;
+      --primary-fg: #ffffff;
+      --accent: #f9ede4;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --radius-lg: 18px;
+      --radius-md: 10px;
+      --shadow: 4px 4px 0 #18181b;
+      --shadow-sm: 3px 3px 0 #18181b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.5;
+      padding: 24px 16px 64px;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    header {
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .eyebrow {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+
+    h1 {
+      margin: 4px 0 0;
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      background: var(--card);
+      color: var(--fg);
+      border: 2px solid var(--fg);
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-link:hover { background: var(--accent); }
+
+    .box {
+      background: var(--card);
+      border: 2px solid var(--fg);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      margin-bottom: 22px;
+    }
+
+    @media (min-width: 900px) {
+      .grid-main { grid-template-columns: 1fr 1fr; align-items: start; }
+    }
+
+    .card-title { margin: 0 0 12px; font-size: 18px; font-weight: 800; }
+    .sub-note { margin: 6px 0 0; font-size: 13px; color: var(--muted-fg); }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .form-row.two { grid-template-columns: 1fr 1fr; }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .field-textarea { min-height: 68px; resize: vertical; }
+
+    .field-input:focus, .field-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--card);
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--fg);
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+
+    .btn:active { transform: translate(2px, 2px); box-shadow: none; }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--fg);
+    }
+
+    .btn-secondary:hover { background: var(--accent); }
+
+    .item-list {
+      list-style: none;
+      margin: 16px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--muted);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .item-card.soon {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .item-card.checked-card {
+      background: var(--ok-bg);
+      border-color: #bbf7d0;
+    }
+
+    .item-left { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0; }
+
+    .item-title { margin: 0; font-size: 15px; font-weight: 800; word-break: break-word; }
+    .item-title.done { text-decoration: line-through; color: var(--muted-fg); }
+
+    .item-meta { font-size: 12px; color: var(--muted-fg); margin-top: 2px; }
+    .item-note { margin: 6px 0 0; font-size: 13px; white-space: pre-wrap; word-break: break-word; }
+
+    .countdown-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1.5px solid var(--fg);
+      margin-left: 6px;
+    }
+
+    .countdown-pill.soon {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .del-btn:hover { text-decoration: underline; }
+
+    .backup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ok);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div>
+        <p class="eyebrow">Study &amp; Exam Companion</p>
+        <h1>考試倒數與溫書筆記</h1>
+      </div>
+      <a class="nav-link" href="./">← 返去功課日曆</a>
+    </header>
+
+    <div class="grid-main">
+      <section class="box">
+        <h2 class="card-title">考試 / 測驗倒數</h2>
+        <form id="examForm">
+          <div class="form-row two">
+            <div>
+              <label class="field-label" for="examTitle">考試 / 測驗名稱</label>
+              <input class="field-input" id="examTitle" type="text" maxlength="120" placeholder="例如：英文默書 / 數學期中試" required />
+            </div>
+            <div>
+              <label class="field-label" for="examDate">考試日期</label>
+              <input class="field-input" id="examDate" type="date" required />
+            </div>
+          </div>
+          <button type="submit" class="btn">＋ 加入倒數</button>
+        </form>
+        <ul class="item-list" id="examList"></ul>
+      </section>
+
+      <section class="box">
+        <h2 class="card-title">溫書筆記 / 重點清單</h2>
+        <form id="noteForm">
+          <div class="form-row two">
+            <div>
+              <label class="field-label" for="noteSubject">科目</label>
+              <input class="field-input" id="noteSubject" type="text" maxlength="40" placeholder="例如：中文" required />
+            </div>
+            <div>
+              <label class="field-label" for="noteTopic">課題 / 範圍</label>
+              <input class="field-input" id="noteTopic" type="text" maxlength="120" placeholder="例如：文言文重點、第 3 至 4 課" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label class="field-label" for="noteDetail">筆記或要帶嘅嘢</label>
+              <textarea class="field-textarea" id="noteDetail" maxlength="800" placeholder="寫低公式、易錯位、要帶嘅參考書或計算機..."></textarea>
+            </div>
+          </div>
+          <button type="submit" class="btn">＋ 加入筆記</button>
+        </form>
+        <ul class="item-list" id="noteList"></ul>
+      </section>
+    </div>
+
+    <section class="box">
+      <h2 class="card-title">資料備份與還原（JSON）</h2>
+      <p class="sub-note">你嘅功課、考試倒數同溫書筆記都儲喺呢部瀏覽器入面。建議定期下載備份檔，方便換機或重新匯入。</p>
+      <div class="backup-actions">
+        <button type="button" class="btn btn-secondary" id="exportBtn">下載全部備份 (.json)</button>
+        <label class="btn btn-secondary" style="margin:0;">
+          匯入備份檔 (.json)
+          <input type="file" id="importInput" accept="application/json,.json" style="display:none;" />
+        </label>
+      </div>
+      <p class="status-msg" id="backupStatus" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script>
+    const HW_KEY = "homework_calendar_pro_v1";
+    const EXAMS_KEY = "homework_planner_exams_v1";
+    const NOTES_KEY = "homework_planner_notes_v1";
+
+    const pad = (n) => String(n).padStart(2, "0");
+    const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const todayStr = ymd(new Date());
+
+    const daysUntil = (targetIso, baseIso) => {
+      const [ty, tm, td] = targetIso.split("-").map(Number);
+      const [by, bm, bd] = baseIso.split("-").map(Number);
+      return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(by, bm - 1, bd)) / 86400000);
+    };
+
+    const escapeHtml = (str) =>
+      String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+    const readJson = (key, fallback) => {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : fallback;
+        return Array.isArray(parsed) ? parsed : fallback;
+      } catch {
+        return fallback;
+      }
+    };
+
+    const writeJson = (key, val) => localStorage.setItem(key, JSON.stringify(val));
+
+    let exams = readJson(EXAMS_KEY, []);
+    let notes = readJson(NOTES_KEY, []);
+
+    document.getElementById("examDate").value = todayStr;
+
+    const renderExams = () => {
+      const ul = document.getElementById("examList");
+      const sorted = exams.slice().sort((a, b) => a.date.localeCompare(b.date));
+      if (sorted.length === 0) {
+        ul.innerHTML = `<p class="sub-note">未有考試倒數紀錄</p>`;
+        return;
+      }
+      ul.innerHTML = "";
+      for (const ex of sorted) {
+        const diff = daysUntil(ex.date, todayStr);
+        let label = `仲有 ${diff} 日`;
+        let soon = diff >= 0 && diff <= 7;
+        if (diff < 0) {
+          label = `已過 ${Math.abs(diff)} 日`;
+          soon = false;
+        } else if (diff === 0) {
+          label = "今日考試！";
+          soon = true;
+        }
+
+        const li = document.createElement("li");
+        li.className = `item-card ${soon ? "soon" : ""}`;
+        li.innerHTML = `
+          <div>
+            <p class="item-title">
+              ${escapeHtml(ex.title)}
+              <span class="countdown-pill ${soon ? "soon" : ""}">${escapeHtml(label)}</span>
+            </p>
+            <div class="item-meta">日期：${escapeHtml(ex.date)}</div>
+          </div>
+          <button type="button" class="del-btn">刪除</button>
+        `;
+        li.querySelector(".del-btn").addEventListener("click", () => {
+          exams = exams.filter((x) => x.id !== ex.id);
+          writeJson(EXAMS_KEY, exams);
+          renderExams();
+        });
+        ul.appendChild(li);
+      }
+    };
+
+    const renderNotes = () => {
+      const ul = document.getElementById("noteList");
+      if (notes.length === 0) {
+        ul.innerHTML = `<p class="sub-note">未有溫書筆記，喺上面加第一條啦</p>`;
+        return;
+      }
+      ul.innerHTML = "";
+      for (const n of notes) {
+        const li = document.createElement("li");
+        li.className = `item-card ${n.done ? "checked-card" : ""}`;
+        li.innerHTML = `
+          <div class="item-left">
+            <input type="checkbox" ${n.done ? "checked" : ""} aria-label="標記 ${escapeHtml(n.topic)} 為已溫習" style="margin-top:4px; width:18px; height:18px; cursor:pointer;" />
+            <div style="flex:1; min-width:0;">
+              <p class="item-title ${n.done ? "done" : ""}">[${escapeHtml(n.subject)}] ${escapeHtml(n.topic)}</p>
+              ${n.detail ? `<p class="item-note">${escapeHtml(n.detail)}</p>` : ""}
+            </div>
+          </div>
+          <button type="button" class="del-btn">刪除</button>
+        `;
+        li.querySelector('input[type="checkbox"]').addEventListener("change", (e) => {
+          notes = notes.map((x) => (x.id === n.id ? { ...x, done: e.target.checked } : x));
+          writeJson(NOTES_KEY, notes);
+          renderNotes();
+        });
+        li.querySelector(".del-btn").addEventListener("click", () => {
+          notes = notes.filter((x) => x.id !== n.id);
+          writeJson(NOTES_KEY, notes);
+          renderNotes();
+        });
+        ul.appendChild(li);
+      }
+    };
+
+    document.getElementById("examForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const titleEl = document.getElementById("examTitle");
+      const dateEl = document.getElementById("examDate");
+      const title = titleEl.value.trim();
+      const date = dateEl.value;
+      if (!title || !date) return;
+
+      exams = [...exams, { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, title, date }];
+      writeJson(EXAMS_KEY, exams);
+      titleEl.value = "";
+      renderExams();
+    });
+
+    document.getElementById("noteForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const subjEl = document.getElementById("noteSubject");
+      const topicEl = document.getElementById("noteTopic");
+      const detailEl = document.getElementById("noteDetail");
+      const subject = subjEl.value.trim();
+      const topic = topicEl.value.trim();
+      const detail = detailEl.value.trim();
+      if (!subject || !topic) return;
+
+      notes = [
+        { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, subject, topic, detail, done: false },
+        ...notes,
+      ];
+      writeJson(NOTES_KEY, notes);
+      topicEl.value = "";
+      detailEl.value = "";
+      renderNotes();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        homework: readJson(HW_KEY, []),
+        exams,
+        notes,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `homework-planner-backup-${todayStr}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("backupStatus").textContent = "已下載備份檔案 ✓";
+    });
+
+    document.getElementById("importInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (Array.isArray(data.homework)) writeJson(HW_KEY, data.homework);
+        if (Array.isArray(data.exams)) {
+          exams = data.exams;
+          writeJson(EXAMS_KEY, exams);
+        }
+        if (Array.isArray(data.notes)) {
+          notes = data.notes;
+          writeJson(NOTES_KEY, notes);
+        }
+        renderExams();
+        renderNotes();
+        document.getElementById("backupStatus").textContent = "已成功還原備份資料 ✓";
+      } catch {
+        document.getElementById("backupStatus").textContent = "匯入失敗：請確認揀選咗正確嘅 .json 備份檔";
+      }
+      e.target.value = "";
+    });
+
+    renderExams();
+    renderNotes();
+  </script>
+</body>
+</html>
