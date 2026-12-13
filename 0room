@@ -1,0 +1,52 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>零號房間</title>
+<style>
+  body{margin:0;background:#08090c;color:#ddd;font:18px monospace}
+  main{max-width:680px;margin:10vh auto;padding:28px;border:1px solid #444;
+       background:radial-gradient(#202126,#090a0d 70%);min-height:330px}
+  h1{color:#c8b9b9;letter-spacing:8px} #scene{line-height:1.8;min-height:120px}
+  button{background:#17191e;color:#ddd;border:1px solid #666;padding:12px;
+         margin:8px 6px 0 0;font:inherit;cursor:pointer}
+  button:hover{background:#343039} small{color:#888}
+</style>
+<main>
+  <h1>零號房間</h1>
+  <small>你醒來時，門外有人用你的聲音在數數。</small>
+  <p id="scene">走廊盡頭有一扇鐵門。門牌上寫著：出口。<br>你記得自己沒有來過這裡。</p>
+  <p id="status">手電筒電量：3　｜　異響：0</p>
+  <div id="buttons"></div>
+</main>
+<script>
+let battery=3, noise=0, key=false, done=false;
+const scene=document.querySelector("#scene"), status=document.querySelector("#status"),
+buttons=document.querySelector("#buttons");
+function show(text){
+  scene.innerHTML=text;
+  status.textContent=`手電筒電量：${battery}　｜　異響：${noise}`+(key?"　｜　拿到生鏽的鑰匙":"");
+  buttons.innerHTML=done?"<button onclick='location.reload()'>再玩一次</button>":
+    "<button onclick='search()'>照亮房間搜尋</button><button onclick='hide()'>躲進牆邊的櫃子</button><button onclick='door()'>走向鐵門</button>";
+}
+function scare(){
+  noise++;
+  if(noise>=4){done=true;show("數數聲停了。<br>門外的你，開始敲門。<br><br><b>你沒有出去。</b>");return true}
+  return false;
+}
+function search(){
+  if(battery>0) battery--;
+  let found=!key && Math.random()<.48;
+  if(found) key=true;
+  if(scare()) return;
+  show(found?"光束照出一把鑰匙。身後傳來一聲輕笑。":
+    "光照過空房間。牆上多了一道濕漉漉的手印。");
+}
+function hide(){
+  noise=Math.max(0,noise-1);
+  show("你躲進櫃子。外面有腳步停下。<br>有人貼著木板，小聲說：「我知道你在裡面。」");
+}
+function door(){
+  if(key){done=true;show("鑰匙轉動了。門外不是走廊，而是清晨的雨。<br><br><b>你逃出去了。</b>");return}
+  if(!scare()) show("門鎖著。門後傳來你的聲音：「別讓我出去。」");
+}
+show(scene.innerHTML);
+</script>
